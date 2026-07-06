@@ -1,0 +1,3370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VinKP — Personal Command Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0D1B2A;
+    --surface: #1E3048;
+    --surface2: #162438;
+    --teal: #00C2CB;
+    --teal-dim: #007a80;
+    --amber: #F5A623;
+    --amber-dim: #7a5210;
+    --red: #E74C3C;
+    --green: #27AE60;
+    --text: #E8EDF2;
+    --text-dim: #7A96B0;
+    --text-muted: #4A6278;
+    --border: #243547;
+    --border-bright: #2e4560;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+  }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border-bright);
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--teal), #0077ff);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px; color: #fff; letter-spacing: -0.5px;
+  }
+  .brand-name {
+    font-size: 18px; font-weight: 700; letter-spacing: 1px;
+    color: var(--teal);
+  }
+  .brand-sub { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+  .nav-clock {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .pulse-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.4; transform:scale(0.7); }
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr 300px;
+    grid-template-rows: 1fr auto;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ── LEFT SIDEBAR ── */
+  .sidebar {
+    background: var(--surface2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 16px 0;
+  }
+  .sidebar-section { margin-bottom: 8px; }
+  .sidebar-label {
+    font-size: 10px; font-family: var(--mono);
+    color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 1.2px; padding: 0 16px; margin-bottom: 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    font-size: 13px; color: var(--text-dim);
+  }
+  .nav-item:hover { background: var(--surface); color: var(--text); border-left-color: var(--teal-dim); }
+  .nav-item.active { background: rgba(0,194,203,0.08); color: var(--teal); border-left-color: var(--teal); }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--amber);
+    color: #000;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    font-family: var(--mono);
+  }
+  .nav-badge.critical { background: var(--red); color: #fff; }
+  .sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 8px 16px; }
+
+  /* Quick Links */
+  .quick-links { padding: 0 16px 8px; }
+  .quick-link {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 6px;
+    background: var(--surface);
+    margin-bottom: 6px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+  .quick-link:hover { border-color: var(--teal); }
+  .quick-link-icon { font-size: 14px; }
+  .quick-link-text { font-size: 11px; color: var(--text-dim); line-height: 1.3; }
+  .quick-link-text strong { display: block; color: var(--text); font-size: 12px; }
+
+  /* ── CENTRE CONTENT ── */
+  .centre {
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 13px; font-weight: 600;
+    font-family: var(--mono);
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--teal);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title span { font-size: 15px; }
+  .btn-add {
+    background: rgba(0,194,203,0.12);
+    border: 1px solid var(--teal-dim);
+    color: var(--teal);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px; font-family: var(--mono);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-add:hover { background: rgba(0,194,203,0.22); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: relative;
+    transition: border-color 0.15s;
+  }
+  .card:hover { border-color: var(--border-bright); }
+  .card-priority-stripe {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 10px 0 0 10px;
+  }
+  .card-priority-stripe.high { background: var(--red); }
+  .card-priority-stripe.medium { background: var(--amber); }
+  .card-priority-stripe.low { background: var(--green); }
+
+  .card-title {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    margin-bottom: 4px; padding-left: 8px;
+  }
+  .card-meta {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--text-muted);
+    padding-left: 8px;
+    display: flex; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .card-desc { font-size: 12px; color: var(--text-dim); padding-left: 8px; line-height: 1.5; }
+  .card-tags {
+    padding-left: 8px; margin-top: 8px;
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 10px; font-family: var(--mono);
+    border-radius: 4px; padding: 2px 7px;
+    font-weight: 500;
+  }
+  .tag-gw { background: rgba(245,166,35,0.15); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); }
+  .tag-ai { background: rgba(0,194,203,0.12); color: var(--teal); border: 1px solid rgba(0,194,203,0.25); }
+  .tag-email { background: rgba(52,152,219,0.12); color: #5dade2; border: 1px solid rgba(52,152,219,0.25); }
+  .tag-training { background: rgba(39,174,96,0.12); color: #52be80; border: 1px solid rgba(39,174,96,0.25); }
+  .tag-critical { background: rgba(231,76,60,0.15); color: #e74c3c; border: 1px solid rgba(231,76,60,0.3); }
+  .tag-meeting { background: rgba(142,68,173,0.15); color: #bb8fce; border: 1px solid rgba(142,68,173,0.3); }
+
+  .card-actions {
+    padding-left: 8px; margin-top: 10px;
+    display: flex; gap: 8px;
+  }
+  .btn-sm {
+    font-size: 11px; font-family: var(--mono);
+    padding: 3px 10px; border-radius: 4px;
+    cursor: pointer; border: 1px solid;
+    transition: background 0.15s;
+  }
+  .btn-done { border-color: var(--green); color: var(--green); background: transparent; }
+  .btn-done:hover { background: rgba(39,174,96,0.15); }
+  .btn-snooze { border-color: var(--text-muted); color: var(--text-muted); background: transparent; }
+  .btn-snooze:hover { background: rgba(122,150,176,0.1); }
+  .btn-del { border-color: var(--red); color: var(--red); background: transparent; }
+  .btn-del:hover { background: rgba(231,76,60,0.12); }
+
+  .card.done { opacity: 0.45; }
+  .card.done .card-title { text-decoration: line-through; color: var(--text-muted); }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    border-left: 1px solid var(--border);
+    background: var(--surface2);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-section {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    font-size: 11px; font-family: var(--mono);
+    color: var(--teal); text-transform: uppercase;
+    letter-spacing: 1.2px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* AI News */
+  .news-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .news-item:last-child { border-bottom: none; }
+  .news-headline {
+    font-size: 12px; font-weight: 500; color: var(--text);
+    line-height: 1.4; margin-bottom: 4px;
+  }
+  .news-source {
+    font-size: 10px; font-family: var(--mono);
+    color: var(--text-muted);
+    display: flex; justify-content: space-between;
+  }
+  .news-category {
+    font-size: 10px; font-family: var(--mono);
+    color: var(--teal); margin-bottom: 3px;
+  }
+  .news-loading {
+    font-size: 12px; color: var(--text-muted); font-family: var(--mono);
+    text-align: center; padding: 20px 0;
+  }
+
+  /* ── BOTTOM: GUIDEWIRE CRITICAL PANEL ── */
+  .gw-panel {
+    grid-column: 1 / -1;
+    background: var(--surface2);
+    border-top: 2px solid rgba(245,166,35,0.4);
+  }
+  .gw-panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .gw-title {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 12px;
+    color: var(--amber); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .gw-alert-pulse {
+    width: 8px; height: 8px;
+    background: var(--amber);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+  .gw-body {
+    padding: 0 20px 14px;
+    display: flex; gap: 12px; overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .gw-issue-card {
+    min-width: 260px;
+    background: var(--surface);
+    border: 1px solid rgba(245,166,35,0.25);
+    border-radius: 8px;
+    padding: 12px 14px;
+    flex-shrink: 0;
+  }
+  .gw-issue-card.critical-glow {
+    border-color: var(--amber);
+    box-shadow: 0 0 12px rgba(245,166,35,0.15);
+  }
+  .gw-issue-title {
+    font-size: 12px; font-weight: 600; color: var(--text);
+    margin-bottom: 4px;
+  }
+  .gw-issue-meta {
+    font-family: var(--mono); font-size: 10px; color: var(--text-muted);
+    margin-bottom: 6px; display: flex; gap: 10px;
+  }
+  .gw-issue-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+  .severity-badge {
+    font-size: 9px; font-family: var(--mono); font-weight: 700;
+    padding: 2px 6px; border-radius: 3px; margin-left: auto;
+  }
+  .sev-p1 { background: var(--red); color: #fff; }
+  .sev-p2 { background: var(--amber); color: #000; }
+  .sev-p3 { background: #27ae60; color: #fff; }
+
+  /* ── ADD ITEM MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    padding: 24px;
+    width: 480px;
+    max-width: 95vw;
+  }
+  .modal-title {
+    font-size: 16px; font-weight: 600;
+    margin-bottom: 16px; color: var(--teal);
+    font-family: var(--mono);
+  }
+  .form-row { margin-bottom: 12px; }
+  .form-label { font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-bottom: 4px; display: block; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--bg);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px; color: var(--text);
+    padding: 8px 12px; font-size: 13px; font-family: var(--sans);
+    outline: none;
+  }
+  .form-textarea { resize: vertical; min-height: 70px; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--teal); }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .btn-cancel {
+    padding: 8px 18px; border-radius: 6px; cursor: pointer;
+    background: transparent; border: 1px solid var(--border-bright);
+    color: var(--text-dim); font-size: 13px;
+  }
+  .btn-save {
+    padding: 8px 18px; border-radius: 6px; cursor: pointer;
+    background: var(--teal); border: none;
+    color: #000; font-size: 13px; font-weight: 600;
+  }
+  .btn-save:hover { background: #00d4de; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; }
+  .tab {
+    padding: 6px 14px; border-radius: 6px; font-size: 12px;
+    cursor: pointer; border: 1px solid var(--border);
+    color: var(--text-dim); background: transparent; font-family: var(--mono);
+    transition: all 0.15s;
+  }
+  .tab.active { background: rgba(0,194,203,0.12); color: var(--teal); border-color: var(--teal-dim); }
+  .tab:hover:not(.active) { background: var(--surface); color: var(--text); }
+
+  .view-section { display: none; }
+  .view-section.visible { display: block; }
+
+  /* Stats row */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+    text-align: center;
+  }
+  .stat-number {
+    font-size: 28px; font-weight: 700; font-family: var(--mono);
+    color: var(--teal); line-height: 1;
+  }
+  .stat-label { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* Reminder chip */
+  .reminder-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.25);
+    border-radius: 4px; padding: 2px 8px;
+    font-size: 10px; font-family: var(--mono); color: var(--amber);
+  }
+
+  /* ── TEAMS LINK ROW ── */
+  .card-teams-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px; margin-top: 8px;
+    background: rgba(100,153,255,0.05);
+    border: 1px solid rgba(100,153,255,0.15);
+    border-radius: 6px;
+  }
+  .teams-link-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-family: var(--mono);
+    color: #7aaaff; text-decoration: none;
+    flex: 1;
+    transition: color 0.15s;
+  }
+  .teams-link-btn:hover { color: #aaccff; }
+  .teams-edit-btn {
+    font-size: 11px; background: transparent;
+    border: 1px solid rgba(100,153,255,0.25);
+    color: #7aaaff; border-radius: 4px;
+    padding: 2px 6px; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .teams-edit-btn:hover { background: rgba(100,153,255,0.1); }
+  .teams-add-btn {
+    font-size: 11px; font-family: var(--mono);
+    background: transparent;
+    border: 1px dashed rgba(100,153,255,0.3);
+    color: rgba(122,170,255,0.6); border-radius: 4px;
+    padding: 3px 10px; cursor: pointer; width: 100%;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .teams-add-btn:hover { border-color: rgba(100,153,255,0.6); color: #7aaaff; background: rgba(100,153,255,0.06); }
+  .card-teams-edit {
+    display: none; align-items: center; gap: 6px;
+    margin-top: 8px;
+  }
+  .teams-link-input {
+    flex: 1; background: var(--bg);
+    border: 1px solid rgba(100,153,255,0.4);
+    border-radius: 5px; color: var(--text);
+    padding: 5px 10px; font-size: 11px;
+    font-family: var(--mono); outline: none;
+  }
+  .teams-link-input:focus { border-color: #7aaaff; }
+  .teams-save-btn {
+    font-size: 11px; font-family: var(--mono);
+    background: rgba(100,153,255,0.15);
+    border: 1px solid rgba(100,153,255,0.4);
+    color: #7aaaff; border-radius: 4px;
+    padding: 4px 10px; cursor: pointer; white-space: nowrap;
+  }
+  .teams-save-btn:hover { background: rgba(100,153,255,0.25); }
+  .teams-cancel-btn {
+    font-size: 11px; background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted); border-radius: 4px;
+    padding: 4px 7px; cursor: pointer;
+  }
+
+  /* ── INLINE CARD EDIT PANEL ── */
+  .card-edit-panel {
+    margin-top: 10px;
+    padding: 12px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+  }
+  .edit-field {
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    border-radius: 5px; color: var(--text);
+    padding: 6px 10px; font-size: 12px;
+    font-family: var(--sans); outline: none;
+    width: 100%;
+  }
+  .edit-field:focus { border-color: var(--teal); }
+  textarea.edit-field { font-family: var(--sans); line-height: 1.5; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center; padding: 30px 20px;
+    color: var(--text-muted); font-size: 12px; font-family: var(--mono);
+  }
+  .empty-state-icon { font-size: 28px; margin-bottom: 8px; }
+
+  /* GW add form in panel */
+  .gw-add-row {
+    display: flex; gap: 8px; padding: 10px 20px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .gw-add-row input, .gw-add-row select {
+    background: var(--surface); border: 1px solid var(--border-bright);
+    border-radius: 6px; color: var(--text); padding: 6px 10px;
+    font-size: 12px; font-family: var(--mono); outline: none;
+  }
+  .gw-add-row input { flex: 1; }
+  .gw-add-row input:focus, .gw-add-row select:focus { border-color: var(--amber); }
+  .btn-gw-add {
+    background: rgba(245,166,35,0.15); border: 1px solid var(--amber);
+    color: var(--amber); border-radius: 6px; padding: 6px 14px;
+    font-size: 12px; font-family: var(--mono); cursor: pointer;
+  }
+  .btn-gw-add:hover { background: rgba(245,166,35,0.25); }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="brand">
+    <div class="brand-logo">VK</div>
+    <div>
+      <div class="brand-name">VinKP</div>
+      <div class="brand-sub">Personal Command Centre</div>
+    </div>
+  </div>
+  <div class="nav-clock">
+    <div class="pulse-dot"></div>
+    <span id="live-clock">--:--:--</span>
+    <span id="live-date" style="color:var(--text-muted)"></span>
+  </div>
+</nav>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout" style="height: calc(100vh - 56px - 160px)">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Workspace</div>
+      <div class="nav-item active" onclick="switchTab('todos')">
+        <span class="nav-icon">✅</span> Work To-Dos
+        <span class="nav-badge" id="badge-todos">0</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('emails')">
+        <span class="nav-icon">📧</span> Emails
+        <span class="nav-badge" id="badge-emails">0</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('reminders')">
+        <span class="nav-icon">🔔</span> Reminders
+        <span class="nav-badge" id="badge-reminders">0</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('training')">
+        <span class="nav-icon">🎓</span> Trainings
+        <span class="nav-badge" id="badge-training">0</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('personal')">
+        <span class="nav-icon">🏠</span> Personal
+        <span class="nav-badge" id="badge-personal" style="background:rgba(167,100,255,0.8);color:#fff">0</span>
+      </div>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Intelligence</div>
+      <div class="nav-item" onclick="switchTab('ainews')">
+        <span class="nav-icon">🤖</span> AI News
+      </div>
+      <div class="nav-item" onclick="switchTab('powerbi')" id="nav-powerbi">
+        <span class="nav-icon">📊</span> Power BI
+      </div>
+      <div class="nav-item" onclick="switchTab('tokens')">
+        <span class="nav-icon">⚡</span> Token Usage
+      </div>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Quick Links</div>
+      <div class="quick-links">
+        <a class="quick-link" href="https://kx.accenture.com" target="_blank">
+          <span class="quick-link-icon">🔗</span>
+          <span class="quick-link-text"><strong>Kx Accenture</strong>Knowledge Exchange</span>
+        </a>
+        <a class="quick-link" href="https://reinvention.console" target="_blank">
+          <span class="quick-link-icon">⚡</span>
+          <span class="quick-link-text"><strong>Reinvention Console</strong>Latest Updates</span>
+        </a>
+        <a class="quick-link" href="https://community.guidewire.com" target="_blank">
+          <span class="quick-link-icon">🛡️</span>
+          <span class="quick-link-text"><strong>Guidewire Community</strong>Support Portal</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTRE CONTENT -->
+  <main class="centre">
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-number" id="stat-open">0</div>
+        <div class="stat-label">Open Tasks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-emails" style="color:var(--amber)">0</div>
+        <div class="stat-label">Pending Emails</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-due" style="color:var(--red)">0</div>
+        <div class="stat-label">Due Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-gw" style="color:var(--amber)">0</div>
+        <div class="stat-label">GW Critical</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;gap:8px">
+      <div class="tabs" style="margin-bottom:0;flex-wrap:wrap">
+        <button class="tab active" id="tab-todos" onclick="switchTab('todos')">✅ Work To-Dos</button>
+        <button class="tab" id="tab-emails" onclick="switchTab('emails')">📧 Emails</button>
+        <button class="tab" id="tab-reminders" onclick="switchTab('reminders')">🔔 Reminders</button>
+        <button class="tab" id="tab-training" onclick="switchTab('training')">🎓 Training</button>
+        <button class="tab" id="tab-ainews" onclick="switchTab('ainews')">🤖 AI News</button>
+        <button class="tab" id="tab-powerbi" onclick="switchTab('powerbi')" style="border-color:rgba(243,150,26,0.4);color:#F3961A">📊 Power BI</button>
+        <button class="tab" id="tab-personal" onclick="switchTab('personal')" style="border-color:rgba(167,100,255,0.4);color:#a764ff">🏠 Personal</button>
+        <button class="tab" id="tab-tokens" onclick="switchTab('tokens')" style="border-color:rgba(0,194,203,0.35);color:var(--teal)">⚡ Tokens</button>
+      </div>
+      <button onclick="openSmartImport()" title="Auto-populate tasks from email or notes text"
+        style="flex-shrink:0;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(0,194,203,0.15),rgba(0,119,255,0.12));border:1px solid rgba(0,194,203,0.5);color:var(--teal);border-radius:6px;padding:6px 14px;font-size:12px;font-family:var(--mono);cursor:pointer;white-space:nowrap">
+        ✨ Smart Import
+      </button>
+    </div>
+    <div style="margin-bottom:16px"></div>
+
+    <!-- TO-DOS -->
+    <div id="view-todos" class="view-section visible">
+      <div class="section-header">
+        <div class="section-title"><span>✅</span> Work To-Do Items</div>
+        <button class="btn-add" onclick="openModal('todo')">+ Add Item</button>
+      </div>
+      <div id="todos-list"></div>
+    </div>
+
+    <!-- EMAILS -->
+    <div id="view-emails" class="view-section">
+      <div class="section-header">
+        <div class="section-title"><span>📧</span> Emails To Respond</div>
+        <button class="btn-add" onclick="openModal('email')">+ Add Email</button>
+      </div>
+      <div id="emails-list"></div>
+    </div>
+
+    <!-- REMINDERS -->
+    <div id="view-reminders" class="view-section">
+      <div class="section-header">
+        <div class="section-title"><span>🔔</span> Reminders & Follow-Ups</div>
+        <button class="btn-add" onclick="openModal('reminder')">+ Add Reminder</button>
+      </div>
+      <div id="reminders-list"></div>
+    </div>
+
+    <!-- TRAINING -->
+    <div id="view-training" class="view-section">
+      <div class="section-header">
+        <div class="section-title"><span>🎓</span> Training & Learning</div>
+        <button class="btn-add" onclick="openModal('training')">+ Add Training</button>
+      </div>
+      <div id="training-list"></div>
+    </div>
+
+    <!-- POWER BI DASHBOARD -->
+    <div id="view-powerbi" class="view-section">
+
+      <!-- Header -->
+      <div class="section-header" style="margin-bottom:16px">
+        <div class="section-title" style="color:#F3961A"><span>📊</span> AI Usage Dashboard — Power BI Tracker</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button onclick="openLogSessionModal()" style="background:rgba(243,150,26,0.12);border:1px solid rgba(243,150,26,0.45);color:#F3961A;border-radius:6px;padding:6px 14px;font-size:12px;font-family:var(--mono);cursor:pointer">+ Log Session</button>
+          <button onclick="fetchAITips()" style="background:rgba(0,194,203,0.08);border:1px solid var(--teal-dim);color:var(--teal);border-radius:6px;padding:6px 14px;font-size:12px;font-family:var(--mono);cursor:pointer">💡 Get Tips</button>
+          <a href="https://app.powerbi.com/groups/00f0ffdf-54af-4b83-99d5-72032b57cf2c/reports/160c636f-ffc7-4f99-8bd9-a12a76969997" target="_blank" style="background:rgba(243,150,26,0.08);border:1px solid rgba(243,150,26,0.3);color:#F3961A;border-radius:6px;padding:6px 14px;font-size:12px;font-family:var(--mono);text-decoration:none">↗ Open Power BI</a>
+        </div>
+      </div>
+
+      <!-- ROW 1: Completion rings + tool breakdown -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px">
+
+        <!-- Overall Completion Ring -->
+        <div style="background:var(--surface);border:1px solid rgba(243,150,26,0.25);border-radius:10px;padding:18px;display:flex;flex-direction:column;align-items:center">
+          <div style="font-family:var(--mono);font-size:10px;color:#F3961A;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;align-self:flex-start">This Month</div>
+          <canvas id="ring-overall" width="120" height="120"></canvas>
+          <div style="margin-top:10px;text-align:center">
+            <div style="font-size:11px;color:var(--text-dim)">Overall AI Usage</div>
+            <div id="ring-overall-label" style="font-family:var(--mono);font-size:22px;color:#F3961A;font-weight:700;margin-top:2px">0%</div>
+          </div>
+          <div style="margin-top:8px;font-size:10px;font-family:var(--mono);color:var(--text-muted);text-align:center" id="ring-overall-sub">Target: 80%</div>
+        </div>
+
+        <!-- Copilot Ring -->
+        <div style="background:var(--surface);border:1px solid rgba(100,160,255,0.25);border-radius:10px;padding:18px;display:flex;flex-direction:column;align-items:center">
+          <div style="font-family:var(--mono);font-size:10px;color:#64a0ff;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;align-self:flex-start">Copilot (VDI)</div>
+          <canvas id="ring-copilot" width="120" height="120"></canvas>
+          <div style="margin-top:10px;text-align:center">
+            <div style="font-size:11px;color:var(--text-dim)">Sessions Completed</div>
+            <div id="ring-copilot-label" style="font-family:var(--mono);font-size:22px;color:#64a0ff;font-weight:700;margin-top:2px">0%</div>
+          </div>
+          <div style="margin-top:8px;font-size:10px;font-family:var(--mono);color:var(--text-muted);text-align:center" id="ring-copilot-sub">0 of 0 sessions</div>
+        </div>
+
+        <!-- Gen Wizard Ring -->
+        <div style="background:var(--surface);border:1px solid rgba(167,100,255,0.25);border-radius:10px;padding:18px;display:flex;flex-direction:column;align-items:center">
+          <div style="font-family:var(--mono);font-size:10px;color:#a764ff;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;align-self:flex-start">Gen Wizard (VDI)</div>
+          <canvas id="ring-genwiz" width="120" height="120"></canvas>
+          <div style="margin-top:10px;text-align:center">
+            <div style="font-size:11px;color:var(--text-dim)">Tasks Automated</div>
+            <div id="ring-genwiz-label" style="font-family:var(--mono);font-size:22px;color:#a764ff;font-weight:700;margin-top:2px">0%</div>
+          </div>
+          <div style="margin-top:8px;font-size:10px;font-family:var(--mono);color:var(--text-muted);text-align:center" id="ring-genwiz-sub">0 of 0 tasks</div>
+        </div>
+      </div>
+
+      <!-- ROW 2: History bar chart + Session Log -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+
+        <!-- Historical Bar Chart -->
+        <div style="background:var(--surface);border:1px solid rgba(243,150,26,0.2);border-radius:10px;padding:16px">
+          <div style="font-family:var(--mono);font-size:10px;color:#F3961A;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px">📈 Past 6 Periods — % Completion</div>
+          <canvas id="bar-history" width="100%" height="160"></canvas>
+        </div>
+
+        <!-- Tool Breakdown Table -->
+        <div style="background:var(--surface);border:1px solid rgba(243,150,26,0.2);border-radius:10px;padding:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div style="font-family:var(--mono);font-size:10px;color:#F3961A;text-transform:uppercase;letter-spacing:1px">🗂 Session Log</div>
+            <span style="font-size:10px;color:var(--text-muted);font-family:var(--mono)" id="session-count-label">0 sessions</span>
+          </div>
+          <div id="session-log-list" style="max-height:190px;overflow-y:auto"></div>
+        </div>
+      </div>
+
+      <!-- ROW 3: AI Productivity Tips + Notes -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+
+        <!-- AI Tips panel -->
+        <div style="background:var(--surface);border:1px solid rgba(0,194,203,0.2);border-radius:10px;padding:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--teal);text-transform:uppercase;letter-spacing:1px">💡 AI Productivity Tips</div>
+            <button onclick="fetchAITips()" style="font-size:10px;font-family:var(--mono);background:rgba(0,194,203,0.1);border:1px solid var(--teal-dim);color:var(--teal);border-radius:4px;padding:3px 8px;cursor:pointer">⟳ Refresh</button>
+          </div>
+          <div id="ai-tips-panel">
+            <div style="font-size:12px;color:var(--text-muted);font-family:var(--mono);text-align:center;padding:20px 0">Click "Get Tips" or "⟳ Refresh" to load personalised productivity tips for Copilot & Gen Wizard…</div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div style="background:var(--surface);border:1px solid rgba(243,150,26,0.2);border-radius:10px;padding:16px">
+          <div style="font-family:var(--mono);font-size:10px;color:#F3961A;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">🗒️ Observations & Actions</div>
+          <textarea id="pbi-notes" placeholder="Capture observations from Power BI — trends, anomalies, follow-up actions…"
+            style="width:100%;height:160px;background:var(--bg);border:1px solid rgba(243,150,26,0.2);border-radius:6px;color:var(--text);padding:10px;font-size:12px;font-family:var(--sans);resize:none;outline:none;line-height:1.6"
+            oninput="savePBINotes()"
+          ></textarea>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--text-muted);margin-top:5px">Auto-saved locally</div>
+        </div>
+      </div>
+
+      <!-- ROW 4: Power BI Access Panel -->
+      <div style="background:var(--surface);border:1px solid rgba(243,150,26,0.2);border-radius:10px;overflow:hidden">
+        <div style="background:rgba(243,150,26,0.07);border-bottom:1px solid rgba(243,150,26,0.18);padding:10px 16px;display:flex;align-items:center;justify-content:space-between">
+          <div style="font-family:var(--mono);font-size:11px;color:#F3961A;display:flex;align-items:center;gap:8px">
+            <span style="width:7px;height:7px;background:#F3961A;border-radius:50%;display:inline-block;animation:pulse 2s infinite"></span>
+            Live Report · Accenture Power BI — AI Usage
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <a href="https://app.powerbi.com/groups/00f0ffdf-54af-4b83-99d5-72032b57cf2c/reports/160c636f-ffc7-4f99-8bd9-a12a76969997"
+              target="_blank"
+              style="background:rgba(243,150,26,0.15);border:1px solid rgba(243,150,26,0.5);color:#F3961A;
+                     border-radius:5px;padding:5px 14px;font-size:12px;font-family:var(--mono);
+                     text-decoration:none;display:inline-flex;align-items:center;gap:6px">
+              ↗ Open Power BI Report
+            </a>
+          </div>
+        </div>
+        <!-- Info panel — iframe blocked by Accenture SSO when running from file -->
+        <div style="padding:28px 24px;display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">Why the report appears blank</div>
+            <div style="font-size:12px;color:var(--text-dim);line-height:1.7;margin-bottom:14px">
+              The Power BI report requires <strong style="color:var(--text)">Accenture SSO authentication</strong>. When VinKP runs as a local HTML file, the browser blocks cross-origin SSO login inside an iframe for security reasons — so the frame loads empty.<br><br>
+              Click <strong style="color:#F3961A">↗ Open Power BI Report</strong> above to open the live report in a new tab where SSO works normally.
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <a href="https://app.powerbi.com/groups/00f0ffdf-54af-4b83-99d5-72032b57cf2c/reports/160c636f-ffc7-4f99-8bd9-a12a76969997"
+                target="_blank"
+                style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;
+                       background:linear-gradient(135deg,rgba(243,150,26,0.18),rgba(243,100,26,0.1));
+                       border:1px solid rgba(243,150,26,0.45);border-radius:8px;
+                       color:#F3961A;text-decoration:none;font-size:13px;font-weight:600;font-family:var(--mono);
+                       transition:background 0.15s"
+                onmouseover="this.style.background='linear-gradient(135deg,rgba(243,150,26,0.28),rgba(243,100,26,0.18))'"
+                onmouseout="this.style.background='linear-gradient(135deg,rgba(243,150,26,0.18),rgba(243,100,26,0.1))'">
+                📊 Open AI Usage Report in Power BI
+              </a>
+              <a href="https://app.powerbi.com" target="_blank"
+                style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px;
+                       background:transparent;border:1px solid var(--border-bright);
+                       border-radius:6px;color:var(--text-dim);text-decoration:none;
+                       font-size:11px;font-family:var(--mono)">
+                🏠 Power BI Home (app.powerbi.com)
+              </a>
+            </div>
+          </div>
+          <!-- Quick snapshot notes -->
+          <div style="flex:1;min-width:220px">
+            <div style="font-family:var(--mono);font-size:11px;color:#F3961A;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">📋 Report Snapshot Notes</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">After reviewing the report, capture key observations here:</div>
+            <textarea id="pbi-notes" placeholder="e.g. AI adoption rate this week: 74%&#10;Copilot active users: 12&#10;Gen Wizard sessions: 8&#10;Top use case: code generation…"
+              style="width:100%;height:130px;background:var(--bg);border:1px solid rgba(243,150,26,0.2);
+                     border-radius:6px;color:var(--text);padding:10px;font-size:11px;
+                     font-family:var(--sans);resize:none;outline:none;line-height:1.6"
+              oninput="savePBINotes()"></textarea>
+            <div style="font-family:var(--mono);font-size:9px;color:var(--text-muted);margin-top:4px">Auto-saved locally</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- AI NEWS -->
+    <div id="view-ainews" class="view-section">
+      <div class="section-header">
+        <div class="section-title"><span>🤖</span> AI News & Insights</div>
+        <button class="btn-add" onclick="fetchAINews()" style="background:rgba(0,194,203,0.12);border:1px solid var(--teal-dim);color:var(--teal);border-radius:6px;padding:5px 12px;font-size:12px;font-family:var(--mono);cursor:pointer;">⟳ Refresh</button>
+      </div>
+      <div id="ainews-full"></div>
+    </div>
+
+    <!-- TOKEN USAGE DASHBOARD -->
+    <div id="view-tokens" class="view-section">
+      <div class="section-header" style="margin-bottom:18px">
+        <div class="section-title" style="color:var(--teal)"><span>⚡</span> Token Usage — VinKP App Analytics</div>
+        <button onclick="renderTokenDashboard()" style="background:rgba(0,194,203,0.1);border:1px solid var(--teal-dim);color:var(--teal);border-radius:6px;padding:5px 14px;font-size:12px;font-family:var(--mono);cursor:pointer">⟳ Refresh</button>
+      </div>
+
+      <!-- Row 1: Key metrics -->
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px">
+        <div style="background:var(--surface);border:1px solid rgba(0,194,203,0.25);border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px">App File Size</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--teal)" id="tok-filesize">—</div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px;font-family:var(--mono)">kilobytes</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid rgba(0,194,203,0.25);border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px">Est. App Tokens</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--teal)" id="tok-apptokens">—</div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px;font-family:var(--mono)">~3.5 chars/tok</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid rgba(39,174,96,0.25);border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px">Context Used</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--green)" id="tok-ctxpct">—</div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px;font-family:var(--mono)">of 200K window</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid rgba(245,166,35,0.25);border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px">API Calls Made</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--amber)" id="tok-apicalls">0</div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px;font-family:var(--mono)">this session</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid rgba(245,166,35,0.25);border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px">API Tokens Used</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--amber)" id="tok-apitokens">0</div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px;font-family:var(--mono)">this session</div>
+        </div>
+      </div>
+
+      <!-- Row 2: Context window bar + composition -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+
+        <!-- Context window gauge -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px">📐 Context Window (200K tokens)</div>
+          <!-- Overall bar -->
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono);margin-bottom:4px">
+              <span style="color:var(--text-dim)">App tokens</span>
+              <span id="tok-bar-label" style="color:var(--teal)">0 / 200,000</span>
+            </div>
+            <div style="height:12px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden;border:1px solid var(--border)">
+              <div id="tok-ctx-bar" style="height:100%;background:linear-gradient(90deg,var(--teal),#0077ff);border-radius:6px;width:0%;transition:width 0.5s"></div>
+            </div>
+          </div>
+          <!-- Composition stacked bar -->
+          <div style="margin-bottom:8px">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text-muted);margin-bottom:4px">Composition</div>
+            <div style="height:10px;background:var(--border);border-radius:5px;overflow:hidden;display:flex">
+              <div id="tok-js-bar"   style="background:#F3961A;height:100%;transition:width 0.5s" title="JavaScript"></div>
+              <div id="tok-html-bar" style="background:#5dade2;height:100%;transition:width 0.5s" title="HTML"></div>
+              <div id="tok-css-bar"  style="background:#a764ff;height:100%;transition:width 0.5s" title="CSS"></div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap">
+              <span style="font-size:9px;font-family:var(--mono);color:#F3961A;display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#F3961A;border-radius:2px;display:inline-block"></span>JS <span id="tok-js-pct">—</span></span>
+              <span style="font-size:9px;font-family:var(--mono);color:#5dade2;display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#5dade2;border-radius:2px;display:inline-block"></span>HTML <span id="tok-html-pct">—</span></span>
+              <span style="font-size:9px;font-family:var(--mono);color:#a764ff;display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#a764ff;border-radius:2px;display:inline-block"></span>CSS <span id="tok-css-pct">—</span></span>
+            </div>
+          </div>
+          <div style="font-size:10px;font-family:var(--mono);color:var(--text-muted);margin-top:8px" id="tok-remaining"></div>
+        </div>
+
+        <!-- Runtime API call log -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--amber);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">🔌 Runtime API Calls — This Session</div>
+          <div id="tok-api-log" style="max-height:180px;overflow-y:auto">
+            <div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);text-align:center;padding:20px 0">No API calls yet this session</div>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono);color:var(--text-muted)">
+            <span>Total calls: <span id="tok-total-calls" style="color:var(--amber)">0</span></span>
+            <span>Est. tokens: <span id="tok-total-api-tok" style="color:var(--amber)">0</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Function breakdown table -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:20px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">🔧 Largest JS Functions by Token Size</div>
+        <div id="tok-fn-table"></div>
+      </div>
+
+      <!-- Row 4: localStorage data usage -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">💾 localStorage Data Usage</div>
+        <div id="tok-storage-table"></div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text-muted);margin-top:10px">Browser localStorage limit: ~5 MB per origin</div>
+      </div>
+    </div>
+
+    <!-- PERSONAL / PRE-UNI -->
+    <div id="view-personal" class="view-section">
+
+      <!-- Header -->
+      <div class="section-header" style="margin-bottom:16px">
+        <div class="section-title" style="color:#a764ff"><span>🏠</span> Personal — Pre-Uni & CyberSchool Tracker</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <a href="https://www.cyberschool.com.au" target="_blank"
+            style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(167,100,255,0.18),rgba(100,153,255,0.12));border:1px solid rgba(167,100,255,0.5);color:#a764ff;border-radius:6px;padding:5px 14px;font-size:12px;font-family:var(--mono);text-decoration:none;cursor:pointer">
+            🌐 Open CyberSchool
+          </a>
+          <a href="https://www.preuni.com.au" target="_blank"
+            style="display:inline-flex;align-items:center;gap:6px;background:rgba(167,100,255,0.08);border:1px solid rgba(167,100,255,0.3);color:#bb8fce;border-radius:6px;padding:5px 14px;font-size:12px;font-family:var(--mono);text-decoration:none">
+            🏫 Pre-Uni Portal
+          </a>
+          <button onclick="openPersonalModal('homework')"
+            style="background:rgba(167,100,255,0.1);border:1px solid rgba(167,100,255,0.35);color:#a764ff;border-radius:6px;padding:5px 12px;font-size:12px;font-family:var(--mono);cursor:pointer">+ Add Task</button>
+          <button onclick="openPersonalModal('exam')"
+            style="background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.3);color:var(--amber);border-radius:6px;padding:5px 12px;font-size:12px;font-family:var(--mono);cursor:pointer">+ Add Test</button>
+          <button onclick="fetchStudyTip()"
+            style="background:rgba(0,194,203,0.08);border:1px solid var(--teal-dim);color:var(--teal);border-radius:6px;padding:5px 12px;font-size:12px;font-family:var(--mono);cursor:pointer">💡 Tips</button>
+        </div>
+      </div>
+
+      <!-- ── WEEK 1–12 PROGRESS DASHBOARD ── -->
+      <div style="background:var(--surface);border:1px solid rgba(167,100,255,0.25);border-radius:12px;padding:18px;margin-bottom:18px">
+
+        <!-- Dashboard header + week selector -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <div>
+            <div style="font-family:var(--mono);font-size:11px;color:#a764ff;text-transform:uppercase;letter-spacing:1px">📊 Week 1–12 Completion Dashboard</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px">SOQ &amp; Online Homework · Pre-Uni New College · Year 5</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text-muted)">Current Week:</div>
+            <select id="pw-current-week" onchange="renderWeekDashboard()"
+              style="background:var(--bg);border:1px solid rgba(167,100,255,0.35);border-radius:5px;color:#a764ff;padding:4px 10px;font-size:12px;font-family:var(--mono);outline:none">
+              <option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option>
+              <option value="4">Week 4</option><option value="5">Week 5</option><option value="6" selected>Week 6</option>
+              <option value="7">Week 7</option><option value="8">Week 8</option><option value="9">Week 9</option>
+              <option value="10">Week 10</option><option value="11">Week 11</option><option value="12">Week 12</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Overall summary stats -->
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px" id="pw-summary-stats">
+          <div style="background:rgba(167,100,255,0.08);border:1px solid rgba(167,100,255,0.2);border-radius:8px;padding:10px;text-align:center">
+            <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:#a764ff" id="pw-total-pct">0%</div>
+            <div style="font-size:9px;color:var(--text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.6px">Overall</div>
+            <div style="font-size:9px;color:var(--text-muted);margin-top:1px;font-family:var(--mono)">SOQ + Online</div>
+          </div>
+          <div style="background:rgba(93,173,226,0.08);border:1px solid rgba(93,173,226,0.2);border-radius:8px;padding:10px;text-align:center">
+            <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:#5dade2" id="pw-soq-pct">0%</div>
+            <div style="font-size:9px;color:var(--text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.6px">SOQ</div>
+            <div style="font-size:9px;color:#5dade2;margin-top:1px;font-family:var(--mono)" id="pw-soq-label">0 of 0 done</div>
+          </div>
+          <div style="background:rgba(39,174,96,0.08);border:1px solid rgba(39,174,96,0.2);border-radius:8px;padding:10px;text-align:center">
+            <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--green)" id="pw-online-pct">0%</div>
+            <div style="font-size:9px;color:var(--text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.6px">Online HW</div>
+            <div style="font-size:9px;color:var(--green);margin-top:1px;font-family:var(--mono)" id="pw-online-label">0 of 0 done</div>
+          </div>
+          <div style="background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);border-radius:8px;padding:10px;text-align:center">
+            <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--amber)" id="pw-pending">0</div>
+            <div style="font-size:9px;color:var(--text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.6px">Pending</div>
+            <div style="font-size:9px;color:var(--amber);margin-top:1px;font-family:var(--mono)" id="pw-pending-label">Wk 1–6</div>
+          </div>
+          <div style="background:rgba(231,76,60,0.08);border:1px solid rgba(231,76,60,0.2);border-radius:8px;padding:10px;text-align:center">
+            <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--red)" id="pw-overdue">0</div>
+            <div style="font-size:9px;color:var(--text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.6px">Overdue</div>
+            <div style="font-size:9px;color:var(--red);margin-top:1px;font-family:var(--mono)" id="pw-overdue-label">Past weeks</div>
+          </div>
+        </div>
+
+        <!-- Week grid — 12 weeks -->
+        <div style="overflow-x:auto">
+          <div id="pw-week-grid" style="display:grid;grid-template-columns:repeat(12,1fr);gap:6px;min-width:700px"></div>
+        </div>
+        <!-- Grid legend -->
+        <div id="pw-grid-legend" style="display:flex;gap:14px;align-items:center;margin-top:8px;flex-wrap:wrap"></div>
+
+        <!-- Selected week detail -->
+        <div id="pw-week-detail" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)"></div>
+      </div>
+      </div>
+
+      <!-- ── SUBJECT BREAKDOWN + TASKS + EXAM ── -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px">
+
+        <!-- Left: tasks list -->
+        <div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="ps-subject-btn active" onclick="filterSubject('All')" data-subject="All"
+              style="font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:4px;cursor:pointer;background:rgba(167,100,255,0.15);border:1px solid rgba(167,100,255,0.4);color:#a764ff">All</button>
+            <button class="ps-subject-btn" onclick="filterSubject('English')" data-subject="English"
+              style="font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:4px;cursor:pointer;background:var(--surface);border:1px solid var(--border);color:var(--text-dim)">English</button>
+            <button class="ps-subject-btn" onclick="filterSubject('Maths')" data-subject="Maths"
+              style="font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:4px;cursor:pointer;background:var(--surface);border:1px solid var(--border);color:var(--text-dim)">Maths</button>
+            <button class="ps-subject-btn" onclick="filterSubject('Reading')" data-subject="Reading"
+              style="font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:4px;cursor:pointer;background:var(--surface);border:1px solid var(--border);color:var(--text-dim)">Reading</button>
+            <button class="ps-subject-btn" onclick="filterSubject('Writing')" data-subject="Writing"
+              style="font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:4px;cursor:pointer;background:var(--surface);border:1px solid var(--border);color:var(--text-dim)">Writing</button>
+            <button class="ps-subject-btn" onclick="filterSubject('WEMT / OC')" data-subject="WEMT / OC"
+              style="font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:4px;cursor:pointer;background:var(--surface);border:1px solid var(--border);color:var(--text-dim)">WEMT/OC</button>
+            <button class="ps-subject-btn" onclick="filterSubject('Science')" data-subject="Science"
+              style="font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:4px;cursor:pointer;background:var(--surface);border:1px solid var(--border);color:var(--text-dim)">Science</button>
+          </div>
+          <div style="font-family:var(--mono);font-size:10px;color:#a764ff;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">📚 Tasks & Homework</div>
+          <div id="ps-homework-list" style="max-height:340px;overflow-y:auto"></div>
+        </div>
+
+        <!-- Right: exams + programme info + tips -->
+        <div style="display:flex;flex-direction:column;gap:12px">
+
+          <!-- Exams -->
+          <div style="background:var(--surface);border:1px solid rgba(245,166,35,0.2);border-radius:10px;padding:14px">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--amber);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">📅 Upcoming Tests / SOQ Dates</div>
+            <div id="ps-exam-list"></div>
+          </div>
+
+          <!-- Programme quick ref -->
+          <div style="background:var(--surface);border:1px solid rgba(167,100,255,0.2);border-radius:10px;padding:14px">
+            <div style="font-family:var(--mono);font-size:10px;color:#a764ff;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">🏫 Programme</div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div style="display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid var(--border)">
+                <span style="color:var(--text-dim)">Programme</span><span style="color:var(--text);font-weight:600">WEMT · Year 5</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid var(--border)">
+                <span style="color:var(--text-dim)">Focus</span><span style="color:var(--text)">Selective School · OC</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid var(--border)">
+                <span style="color:var(--text-dim)">Plan B</span><span style="color:var(--text)">HAST · Castle Hill HS</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid var(--border)">
+                <span style="color:var(--text-dim)">Online HW</span>
+                <a href="https://www.cyberschool.com.au" target="_blank" style="color:#a764ff;text-decoration:none;display:flex;align-items:center;gap:4px">CyberSchool ↗</a>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;padding:5px 0">
+                <span style="color:var(--text-dim)">Winter Course</span>
+                <a href="https://www.preuni.com.au" target="_blank" style="color:#a764ff;text-decoration:none">Pre-Uni ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Study tips -->
+          <div style="background:var(--surface);border:1px solid rgba(0,194,203,0.15);border-radius:10px;padding:14px;flex:1">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <div style="font-family:var(--mono);font-size:10px;color:var(--teal);text-transform:uppercase;letter-spacing:1px">💡 Study Tips</div>
+              <button onclick="fetchStudyTip()" style="font-size:10px;font-family:var(--mono);background:rgba(0,194,203,0.08);border:1px solid var(--teal-dim);color:var(--teal);border-radius:4px;padding:2px 7px;cursor:pointer">⟳</button>
+            </div>
+            <div id="ps-study-tips">
+              <div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);text-align:center;padding:10px 0">Click Tips for AI-powered Year 5 selective prep advice…</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div style="background:var(--surface);border:1px solid rgba(167,100,255,0.18);border-radius:10px;padding:14px">
+        <div style="font-family:var(--mono);font-size:10px;color:#a764ff;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">🗒️ Notes — Tutor Feedback & Observations</div>
+        <textarea id="ps-notes" placeholder="Record tutor feedback, areas needing attention, CyberSchool login details, Pre-Uni notes…"
+          style="width:100%;height:70px;background:var(--bg);border:1px solid rgba(167,100,255,0.2);border-radius:6px;color:var(--text);padding:10px;font-size:12px;font-family:var(--sans);resize:none;outline:none;line-height:1.6"
+          oninput="savePSNotes()"></textarea>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--text-muted);margin-top:4px">Auto-saved locally</div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="panel-section">
+      <div class="panel-title">🤖 AI Headlines</div>
+      <div id="ai-news-panel">
+        <div class="news-loading">Fetching AI news…</div>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-title">📅 Today's Agenda</div>
+      <div id="today-agenda" style="font-size:12px;color:var(--text-dim);"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-title">🛡️ GW Issues Summary</div>
+      <div id="gw-summary" style="font-size:12px;color:var(--text-dim);"></div>
+    </div>
+    <!-- TOKEN USAGE MINI PANEL -->
+    <div class="panel-section" style="flex:1">
+      <div class="panel-title" style="display:flex;align-items:center;justify-content:space-between">
+        <span>⚡ Token Usage</span>
+        <button onclick="switchTab('tokens')" style="font-size:9px;font-family:var(--mono);background:rgba(0,194,203,0.08);border:1px solid var(--teal-dim);color:var(--teal);border-radius:3px;padding:2px 7px;cursor:pointer">Full Report</button>
+      </div>
+      <div id="token-mini-panel" style="font-size:11px;color:var(--text-dim)"></div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- GUIDEWIRE CRITICAL PANEL (BOTTOM) -->
+<div class="gw-panel">
+  <div class="gw-panel-header" onclick="toggleGWPanel()">
+    <div class="gw-title">
+      <div class="gw-alert-pulse"></div>
+      🛡️ Guidewire Critical Issues — Team Tracker
+      <span id="gw-count-badge" style="background:rgba(245,166,35,0.2);border:1px solid var(--amber);border-radius:10px;padding:1px 8px;font-size:10px;">0 issues</span>
+    </div>
+    <span id="gw-toggle-icon" style="font-size:12px;color:var(--text-muted);">▲</span>
+  </div>
+  <div id="gw-body">
+    <div class="gw-body" id="gw-issues-row">
+      <div style="min-width:200px;display:flex;align-items:center;justify-content:center;padding:10px 0;">
+        <div class="empty-state" style="padding:10px">
+          <div class="empty-state-icon">🛡️</div>
+          <div>No Guidewire issues logged</div>
+        </div>
+      </div>
+    </div>
+    <div class="gw-add-row" style="flex-wrap:wrap;gap:6px">
+      <input type="text" id="gw-issue-title" placeholder="Issue title / #GW-tag …" style="min-width:180px">
+      <input type="text" id="gw-issue-desc" placeholder="Context — what happened, impact, current status…" style="flex:2;min-width:220px">
+      <input type="text" id="gw-issue-teams-link" placeholder="Teams message link (paste URL)" style="flex:1.5;min-width:180px">
+      <select id="gw-issue-sev">
+        <option value="P1">P1 Critical</option>
+        <option value="P2" selected>P2 High</option>
+        <option value="P3">P3 Medium</option>
+      </select>
+      <select id="gw-issue-module">
+        <option value="PolicyCenter">PolicyCenter</option>
+        <option value="BillingCenter">BillingCenter</option>
+        <option value="ClaimCenter">ClaimCenter</option>
+        <option value="MuleSoft">MuleSoft</option>
+        <option value="Datahub">Datahub</option>
+        <option value="Integration GW">Integration GW</option>
+        <option value="Earnix">Earnix</option>
+      </select>
+      <button class="btn-gw-add" onclick="addGWIssue()">+ Log Issue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ITEM MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add Item</div>
+    <div class="form-row">
+      <label class="form-label">Title *</label>
+      <input type="text" class="form-input" id="item-title" placeholder="Enter title…">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Description / Notes</label>
+      <textarea class="form-textarea" id="item-desc" placeholder="Details, context, or message summary…"></textarea>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Priority</label>
+        <select class="form-select" id="item-priority">
+          <option value="high">🔴 High</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Due Date / Reminder</label>
+        <input type="date" class="form-input" id="item-due">
+      </div>
+    </div>
+    <div class="form-row" id="modal-extra-row">
+      <!-- Dynamic: sender for email, course for training, etc -->
+    </div>
+    <div class="form-row">
+      <label class="form-label">Teams Message Link</label>
+      <input type="text" class="form-input" id="item-teams-link" placeholder="Paste Teams message URL — right-click message → Copy link">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Tags (comma separated)</label>
+      <input type="text" class="form-input" id="item-tags" placeholder="e.g. Guidewire, PolicyCenter, Accenture">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const state = {
+  todos: [], emails: [], reminders: [], training: [], gwIssues: [],
+  currentType: 'todo', currentTab: 'todos', gwPanelOpen: true
+};
+
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('live-clock').textContent =
+    now.toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('live-date').textContent =
+    now.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── TABS ──
+function switchTab(tab) {
+  state.currentTab = tab;
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('visible');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'ainews') loadAINewsView();
+  if (tab === 'powerbi') { loadPBIFromStorage(); setTimeout(renderPBIDashboard, 50); }
+  if (tab === 'personal') { renderPersonal(); }
+  if (tab === 'tokens') { renderTokenDashboard(); }
+}
+
+// ── MODAL ──
+const TYPE_CONFIG = {
+  todo: { label: 'Work To-Do', extra: '' },
+  email: { label: 'Email to Respond', extra: `
+    <label class="form-label">From / Sender</label>
+    <input type="text" class="form-input" id="item-sender" placeholder="sender@email.com">
+  `},
+  reminder: { label: 'Reminder / Follow-Up', extra: `
+    <label class="form-label">Remind Via</label>
+    <select class="form-select" id="item-channel">
+      <option>Email</option><option>Teams Message</option><option>Calendar</option><option>Self</option>
+    </select>
+  `},
+  training: { label: 'Training / Course', extra: `
+    <label class="form-label">Provider / Platform</label>
+    <input type="text" class="form-input" id="item-provider" placeholder="e.g. Accenture MyLearning, Coursiv, LinkedIn Learning">
+  `}
+};
+
+function openModal(type) {
+  state.currentType = type;
+  const cfg = TYPE_CONFIG[type];
+  document.getElementById('modal-title').textContent = '+ ' + cfg.label;
+  document.getElementById('modal-extra-row').innerHTML = cfg.extra;
+  document.getElementById('item-title').value = '';
+  document.getElementById('item-desc').value = '';
+  document.getElementById('item-tags').value = '';
+  document.getElementById('item-teams-link').value = '';
+  document.getElementById('item-priority').value = 'medium';
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('item-due').value = today;
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('item-title').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+function saveItem() {
+  const title = document.getElementById('item-title').value.trim();
+  if (!title) { document.getElementById('item-title').style.borderColor='var(--red)'; return; }
+  document.getElementById('item-title').style.borderColor='';
+
+  const item = {
+    id: Date.now(),
+    title,
+    desc: document.getElementById('item-desc').value.trim(),
+    priority: document.getElementById('item-priority').value,
+    due: document.getElementById('item-due').value,
+    tags: document.getElementById('item-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    teamsLink: document.getElementById('item-teams-link').value.trim(),
+    done: false,
+    created: new Date().toISOString(),
+    type: state.currentType
+  };
+
+  if (state.currentType === 'email') {
+    item.sender = (document.getElementById('item-sender')||{}).value || '';
+  }
+  if (state.currentType === 'reminder') {
+    item.channel = (document.getElementById('item-channel')||{}).value || 'Email';
+  }
+  if (state.currentType === 'training') {
+    item.provider = (document.getElementById('item-provider')||{}).value || '';
+  }
+
+  const listMap = { todo: 'todos', email: 'emails', reminder: 'reminders', training: 'training' };
+  state[listMap[state.currentType]].unshift(item);
+  closeModal();
+  renderAll();
+  saveToStorage();
+}
+
+// ── RENDER ──
+function renderAll() {
+  renderList('todos', 'todos-list');
+  renderList('emails', 'emails-list');
+  renderList('reminders', 'reminders-list');
+  renderList('training', 'training-list');
+  updateStats();
+  updateBadges();
+  renderTodayAgenda();
+  renderGWIssues();
+}
+
+function getPriorityLabel(p) {
+  return p === 'high' ? '🔴 High' : p === 'medium' ? '🟡 Medium' : '🟢 Low';
+}
+
+function renderList(key, containerId) {
+  const container = document.getElementById(containerId);
+  const items = state[key];
+  if (!items.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div>No items yet — click "+ Add" to get started.</div>`;
+    return;
+  }
+  container.innerHTML = items.map((item) => {
+    const today = new Date().toISOString().split('T')[0];
+    const isToday = item.due === today;
+    const isPast = item.due && item.due < today;
+
+    const tagsHtml = (item.tags||[]).map(t => {
+      const tagClass = t.toLowerCase().includes('guidewire') || t.toLowerCase().includes('gw') ? 'tag-gw'
+        : t.toLowerCase().includes('email') ? 'tag-email'
+        : t.toLowerCase().includes('train') || t.toLowerCase().includes('learn') ? 'tag-training'
+        : t.toLowerCase().includes('ai') || t.toLowerCase().includes('ml') ? 'tag-ai'
+        : t.toLowerCase().includes('critical') ? 'tag-critical'
+        : 'tag-meeting';
+      return `<span class="tag ${tagClass}">${t}</span>`;
+    }).join('');
+
+    let extra = '';
+    if (item.sender) extra += `<span>From: ${item.sender}</span>`;
+    if (item.provider) extra += `<span>📍 ${item.provider}</span>`;
+    if (item.channel) extra += `<span class="reminder-chip">⏰ via ${item.channel}</span>`;
+
+    // Teams link row
+    const teamsRow = `
+      <div class="card-teams-row" id="teams-view-${item.id}">
+        ${item.teamsLink
+          ? `<a href="${item.teamsLink}" target="_blank" class="teams-link-btn">💬 View in Teams</a>
+             <button class="teams-edit-btn" onclick="startTeamsEdit('${key}',${item.id})" title="Edit Teams link">✏️</button>`
+          : `<button class="teams-add-btn" onclick="startTeamsEdit('${key}',${item.id})">＋ Add Teams link</button>`
+        }
+      </div>
+      <div class="card-teams-edit" id="teams-edit-${item.id}" style="display:none">
+        <input type="text" class="teams-link-input" id="teams-input-${item.id}"
+          placeholder="Paste Teams message URL…"
+          value="${item.teamsLink || ''}"
+          onkeydown="if(event.key==='Enter')saveTeamsLink('${key}',${item.id});if(event.key==='Escape')cancelTeamsEdit(${item.id})">
+        <button class="teams-save-btn" onclick="saveTeamsLink('${key}',${item.id})">Save</button>
+        <button class="teams-cancel-btn" onclick="cancelTeamsEdit(${item.id})">✕</button>
+      </div>`;
+
+    // Inline edit panel (hidden by default)
+    const editPanel = `
+      <div class="card-edit-panel" id="edit-panel-${item.id}" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <input type="text" class="edit-field" id="edit-title-${item.id}" value="${item.title.replace(/"/g,'&quot;')}" placeholder="Title">
+          <select class="edit-field" id="edit-priority-${item.id}">
+            <option value="high" ${item.priority==='high'?'selected':''}>🔴 High</option>
+            <option value="medium" ${item.priority==='medium'?'selected':''}>🟡 Medium</option>
+            <option value="low" ${item.priority==='low'?'selected':''}>🟢 Low</option>
+          </select>
+        </div>
+        <textarea class="edit-field" id="edit-desc-${item.id}" placeholder="Description / notes" style="height:56px;resize:none;width:100%;margin-bottom:8px">${item.desc||''}</textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <input type="date" class="edit-field" id="edit-due-${item.id}" value="${item.due||''}">
+          <input type="text" class="edit-field" id="edit-tags-${item.id}" value="${(item.tags||[]).join(', ')}" placeholder="Tags (comma sep)">
+        </div>
+        <input type="text" class="edit-field" id="edit-teams-${item.id}" value="${item.teamsLink||''}" placeholder="Teams link URL" style="width:100%;margin-bottom:8px">
+        ${item.sender !== undefined ? `<input type="text" class="edit-field" id="edit-sender-${item.id}" value="${item.sender||''}" placeholder="From / Sender" style="width:100%;margin-bottom:8px">` : ''}
+        ${item.provider !== undefined ? `<input type="text" class="edit-field" id="edit-provider-${item.id}" value="${item.provider||''}" placeholder="Provider / Platform" style="width:100%;margin-bottom:8px">` : ''}
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm btn-done" onclick="saveEditItem('${key}',${item.id})" style="flex:1;justify-content:center">💾 Save Changes</button>
+          <button class="btn-sm btn-snooze" onclick="cancelEdit(${item.id})">✕ Cancel</button>
+        </div>
+      </div>`;
+
+    return `
+      <div class="card ${item.done ? 'done' : ''}" id="card-${item.id}" style="margin-bottom:10px">
+        <div class="card-priority-stripe ${item.priority}"></div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div class="card-title" style="flex:1">${item.title}</div>
+          <button class="card-edit-toggle" onclick="toggleEdit('${key}',${item.id})" id="edit-btn-${item.id}" title="Edit item"
+            style="flex-shrink:0;font-size:11px;font-family:var(--mono);background:rgba(0,194,203,0.08);border:1px solid rgba(0,194,203,0.25);color:var(--teal);border-radius:4px;padding:3px 8px;cursor:pointer;margin-top:1px">✏ Edit</button>
+        </div>
+        <div class="card-meta">
+          <span>${getPriorityLabel(item.priority)}</span>
+          ${item.due ? `<span style="color:${isPast && !item.done ? 'var(--red)' : isToday ? 'var(--amber)' : 'var(--text-muted)'}">
+            ${isPast && !item.done ? '⚠️ Overdue:' : isToday ? '🔔 Due today:' : '📅'} ${item.due}</span>` : ''}
+          ${extra}
+        </div>
+        ${item.desc ? `<div class="card-desc">${item.desc}</div>` : ''}
+        ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
+        ${teamsRow}
+        ${editPanel}
+        <div class="card-actions">
+          ${!item.done
+            ? `<button class="btn-sm btn-done" onclick="markDone('${key}',${item.id})">✓ Done</button>`
+            : `<button class="btn-sm btn-done" onclick="markDone('${key}',${item.id})" style="opacity:0.5">↩ Reopen</button>`}
+          <button class="btn-sm btn-del" onclick="deleteItem('${key}',${item.id})">✕ Remove</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Teams link inline edit ──
+function startTeamsEdit(key, id) {
+  document.getElementById('teams-view-' + id).style.display = 'none';
+  document.getElementById('teams-edit-' + id).style.display = 'flex';
+  const inp = document.getElementById('teams-input-' + id);
+  if (inp) { inp.focus(); inp.select(); }
+}
+function cancelTeamsEdit(id) {
+  document.getElementById('teams-view-' + id).style.display = 'flex';
+  document.getElementById('teams-edit-' + id).style.display = 'none';
+}
+function saveTeamsLink(key, id) {
+  const inp = document.getElementById('teams-input-' + id);
+  if (!inp) return;
+  const item = state[key].find(i => i.id === id);
+  if (item) {
+    item.teamsLink = inp.value.trim();
+    saveToStorage();
+    renderAll();
+  }
+}
+
+// ── Full inline card edit ──
+function toggleEdit(key, id) {
+  const panel = document.getElementById('edit-panel-' + id);
+  const btn   = document.getElementById('edit-btn-' + id);
+  const isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'block';
+  btn.textContent = isOpen ? '✏ Edit' : '✕ Close';
+  btn.style.background = isOpen ? 'rgba(0,194,203,0.08)' : 'rgba(231,76,60,0.1)';
+  btn.style.borderColor = isOpen ? 'rgba(0,194,203,0.25)' : 'rgba(231,76,60,0.35)';
+  btn.style.color = isOpen ? 'var(--teal)' : 'var(--red)';
+  if (!isOpen) {
+    const inp = document.getElementById('edit-title-' + id);
+    if (inp) inp.focus();
+  }
+}
+function cancelEdit(id) {
+  const panel = document.getElementById('edit-panel-' + id);
+  const btn   = document.getElementById('edit-btn-' + id);
+  panel.style.display = 'none';
+  btn.textContent = '✏ Edit';
+  btn.style.background = 'rgba(0,194,203,0.08)';
+  btn.style.borderColor = 'rgba(0,194,203,0.25)';
+  btn.style.color = 'var(--teal)';
+}
+function saveEditItem(key, id) {
+  const item = state[key].find(i => i.id === id);
+  if (!item) return;
+  const title = (document.getElementById('edit-title-' + id)||{}).value;
+  if (!title || !title.trim()) return;
+  item.title    = title.trim();
+  item.priority = (document.getElementById('edit-priority-' + id)||{}).value || item.priority;
+  item.desc     = (document.getElementById('edit-desc-' + id)||{}).value.trim();
+  item.due      = (document.getElementById('edit-due-' + id)||{}).value;
+  item.tags     = ((document.getElementById('edit-tags-' + id)||{}).value||'').split(',').map(t=>t.trim()).filter(Boolean);
+  item.teamsLink= ((document.getElementById('edit-teams-' + id)||{}).value||'').trim();
+  if (item.sender !== undefined) item.sender   = ((document.getElementById('edit-sender-' + id)||{}).value||'').trim();
+  if (item.provider !== undefined) item.provider = ((document.getElementById('edit-provider-' + id)||{}).value||'').trim();
+  saveToStorage();
+  renderAll();
+}
+
+function markDone(key, id) {
+  const item = state[key].find(i => i.id === id);
+  if (item) { item.done = !item.done; renderAll(); saveToStorage(); }
+}
+function deleteItem(key, id) {
+  state[key] = state[key].filter(i => i.id !== id);
+  renderAll(); saveToStorage();
+}
+
+function updateStats() {
+  const today = new Date().toISOString().split('T')[0];
+  const openTodos = state.todos.filter(i => !i.done).length;
+  const openEmails = state.emails.filter(i => !i.done).length;
+  const dueToday = [...state.todos, ...state.emails, ...state.reminders, ...state.training]
+    .filter(i => !i.done && i.due === today).length;
+  document.getElementById('stat-open').textContent = openTodos;
+  document.getElementById('stat-emails').textContent = openEmails;
+  document.getElementById('stat-due').textContent = dueToday;
+  document.getElementById('stat-gw').textContent = state.gwIssues.filter(i => i.severity === 'P1').length;
+}
+
+function updateBadges() {
+  document.getElementById('badge-todos').textContent = state.todos.filter(i=>!i.done).length;
+  document.getElementById('badge-emails').textContent = state.emails.filter(i=>!i.done).length;
+  document.getElementById('badge-reminders').textContent = state.reminders.filter(i=>!i.done).length;
+  document.getElementById('badge-training').textContent = state.training.filter(i=>!i.done).length;
+}
+
+function renderTodayAgenda() {
+  const today = new Date().toISOString().split('T')[0];
+  const all = [...state.todos, ...state.emails, ...state.reminders, ...state.training];
+  const todays = all.filter(i => i.due === today && !i.done);
+  const el = document.getElementById('today-agenda');
+  if (!todays.length) {
+    el.innerHTML = '<span style="color:var(--text-muted);font-family:var(--mono);font-size:11px">Nothing due today ✓</span>';
+    return;
+  }
+  el.innerHTML = todays.map(i => `
+    <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:11px;color:var(--amber)">⏰</span>
+      <span style="font-size:12px;color:var(--text);flex:1">${i.title}</span>
+      <span style="font-size:10px;color:var(--text-muted);font-family:var(--mono)">${i.type}</span>
+    </div>
+  `).join('');
+}
+
+// ── GUIDEWIRE ISSUES ──
+function addGWIssue() {
+  const title = document.getElementById('gw-issue-title').value.trim();
+  if (!title) return;
+  const issue = {
+    id: Date.now(),
+    title,
+    desc: document.getElementById('gw-issue-desc').value.trim(),
+    teamsLink: document.getElementById('gw-issue-teams-link').value.trim(),
+    severity: document.getElementById('gw-issue-sev').value,
+    module: document.getElementById('gw-issue-module').value,
+    logged: new Date().toLocaleString('en-AU', { day:'numeric',month:'short',hour:'2-digit',minute:'2-digit' })
+  };
+  state.gwIssues.unshift(issue);
+  document.getElementById('gw-issue-title').value = '';
+  document.getElementById('gw-issue-desc').value = '';
+  document.getElementById('gw-issue-teams-link').value = '';
+  renderGWIssues();
+  renderAll();
+  saveToStorage();
+}
+
+function renderGWIssues() {
+  const container = document.getElementById('gw-issues-row');
+  document.getElementById('gw-count-badge').textContent = state.gwIssues.length + ' issue' + (state.gwIssues.length!==1?'s':'');
+
+  const gwSummaryEl = document.getElementById('gw-summary');
+
+  if (!state.gwIssues.length) {
+    container.innerHTML = `<div style="min-width:200px;display:flex;align-items:center"><div class="empty-state" style="padding:10px"><div class="empty-state-icon">🛡️</div><div>No Guidewire issues logged</div></div></div>`;
+    gwSummaryEl.innerHTML = '<span style="color:var(--text-muted);font-family:var(--mono);font-size:11px">No GW issues — all clear ✓</span>';
+    return;
+  }
+
+  // ── Bottom panel: issue cards ──
+  container.innerHTML = state.gwIssues.map(issue => {
+    const sevClass = issue.severity === 'P1' ? 'critical-glow' : '';
+
+    const teamsRow = `
+      <div id="gw-teams-view-${issue.id}" style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:5px 8px;background:rgba(100,153,255,0.05);border:1px solid rgba(100,153,255,0.15);border-radius:6px">
+        ${issue.teamsLink
+          ? `<a href="${issue.teamsLink}" target="_blank" style="flex:1;font-size:11px;font-family:var(--mono);color:#7aaaff;text-decoration:none">💬 View in Teams</a>
+             <button onclick="startGWTeamsEdit(${issue.id})" style="font-size:11px;background:transparent;border:1px solid rgba(100,153,255,0.25);color:#7aaaff;border-radius:4px;padding:2px 6px;cursor:pointer">✏️</button>`
+          : `<button onclick="startGWTeamsEdit(${issue.id})" style="font-size:11px;font-family:var(--mono);background:transparent;border:1px dashed rgba(100,153,255,0.3);color:rgba(122,170,255,0.6);border-radius:4px;padding:3px 10px;cursor:pointer;width:100%;text-align:left">＋ Add Teams link</button>`
+        }
+      </div>
+      <div id="gw-teams-edit-${issue.id}" style="display:none;align-items:center;gap:6px;margin-top:8px">
+        <input type="text" class="teams-link-input" id="gw-teams-input-${issue.id}"
+          placeholder="Paste Teams message URL…"
+          value="${issue.teamsLink||''}"
+          onkeydown="if(event.key==='Enter')saveGWTeamsLink(${issue.id});if(event.key==='Escape')cancelGWTeamsEdit(${issue.id})">
+        <button class="teams-save-btn" onclick="saveGWTeamsLink(${issue.id})">Save</button>
+        <button class="teams-cancel-btn" onclick="cancelGWTeamsEdit(${issue.id})">✕</button>
+      </div>`;
+
+    return `
+    <div class="gw-issue-card ${sevClass}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <span class="tag tag-gw">#GW · ${issue.module}</span>
+        <span class="severity-badge sev-${issue.severity.toLowerCase()}">${issue.severity}</span>
+      </div>
+      <div class="gw-issue-title">${issue.title}</div>
+      <div class="gw-issue-meta"><span>⏱ ${issue.logged}</span></div>
+      ${issue.desc ? `
+        <div style="font-size:11px;color:var(--text-dim);line-height:1.5;margin-top:5px;
+                    background:rgba(0,0,0,0.15);border-left:2px solid rgba(245,166,35,0.4);
+                    padding:6px 8px;border-radius:0 4px 4px 0">
+          ${issue.desc}
+        </div>` : ''}
+      ${teamsRow}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap;gap:6px">
+        <button class="btn-sm btn-del" onclick="removeGWIssue(${issue.id})" style="font-size:10px">✕ Resolve</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // ── Right panel: contextual summary with Teams links ──
+  const p1 = state.gwIssues.filter(i=>i.severity==='P1').length;
+  const p2 = state.gwIssues.filter(i=>i.severity==='P2').length;
+  const p3 = state.gwIssues.filter(i=>i.severity==='P3').length;
+
+  gwSummaryEl.innerHTML = `
+    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+      ${p1 ? `<span style="background:rgba(231,76,60,0.15);border:1px solid var(--red);color:var(--red);border-radius:4px;padding:2px 8px;font-size:10px;font-family:var(--mono)">P1: ${p1}</span>` : ''}
+      ${p2 ? `<span style="background:rgba(245,166,35,0.12);border:1px solid var(--amber);color:var(--amber);border-radius:4px;padding:2px 8px;font-size:10px;font-family:var(--mono)">P2: ${p2}</span>` : ''}
+      ${p3 ? `<span style="background:rgba(39,174,96,0.1);border:1px solid var(--green);color:var(--green);border-radius:4px;padding:2px 8px;font-size:10px;font-family:var(--mono)">P3: ${p3}</span>` : ''}
+    </div>
+    ${state.gwIssues.slice(0,5).map(i => {
+      const sevColor = i.severity==='P1' ? 'var(--red)' : i.severity==='P2' ? 'var(--amber)' : 'var(--green)';
+      const shortDesc = i.desc ? (i.desc.length > 70 ? i.desc.slice(0,70)+'…' : i.desc) : 'No context provided.';
+      return `
+        <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:3px">
+            <span style="font-size:11px;font-weight:600;color:var(--text);line-height:1.3;flex:1">${i.title}</span>
+            <span style="font-family:var(--mono);font-size:9px;font-weight:700;color:${sevColor};flex-shrink:0;margin-top:1px">${i.severity}</span>
+          </div>
+          <div style="font-size:10px;color:var(--text-muted);font-family:var(--mono);margin-bottom:4px">${i.module} · ${i.logged}</div>
+          <div style="font-size:11px;color:var(--text-dim);line-height:1.4;margin-bottom:5px;font-style:italic">${shortDesc}</div>
+          ${i.teamsLink
+            ? `<a href="${i.teamsLink}" target="_blank"
+                 style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);
+                        background:rgba(100,153,255,0.1);border:1px solid rgba(100,153,255,0.3);
+                        color:#7aaaff;border-radius:3px;padding:2px 7px;text-decoration:none">
+                 💬 Review in Teams ↗
+               </a>`
+            : `<button onclick="startGWTeamsEdit(${i.id})"
+                 style="font-size:10px;font-family:var(--mono);background:transparent;
+                        border:1px dashed rgba(100,153,255,0.3);color:rgba(122,170,255,0.5);
+                        border-radius:3px;padding:2px 7px;cursor:pointer">
+                 ＋ Add Teams link
+               </button>`
+          }
+        </div>`;
+    }).join('')}
+  `;
+}
+
+function removeGWIssue(id) {
+  state.gwIssues = state.gwIssues.filter(i => i.id !== id);
+  renderGWIssues();
+  updateStats();
+  saveToStorage();
+}
+
+function startGWTeamsEdit(id) {
+  document.getElementById('gw-teams-view-' + id).style.display = 'none';
+  const editRow = document.getElementById('gw-teams-edit-' + id);
+  editRow.style.display = 'flex';
+  const inp = document.getElementById('gw-teams-input-' + id);
+  if (inp) { inp.focus(); inp.select(); }
+}
+function cancelGWTeamsEdit(id) {
+  document.getElementById('gw-teams-view-' + id).style.display = 'flex';
+  document.getElementById('gw-teams-edit-' + id).style.display = 'none';
+}
+function saveGWTeamsLink(id) {
+  const inp = document.getElementById('gw-teams-input-' + id);
+  if (!inp) return;
+  const issue = state.gwIssues.find(i => i.id === id);
+  if (issue) {
+    issue.teamsLink = inp.value.trim();
+    saveToStorage();
+    renderGWIssues();
+  }
+}
+
+function toggleGWPanel() {
+  state.gwPanelOpen = !state.gwPanelOpen;
+  document.getElementById('gw-body').style.display = state.gwPanelOpen ? 'block' : 'none';
+  document.getElementById('gw-toggle-icon').textContent = state.gwPanelOpen ? '▲' : '▼';
+}
+
+// ── AI NEWS (via Claude API) ──
+let aiNewsFetched = false;
+async function fetchAINews() {
+  const newsPanel = document.getElementById('ai-news-panel');
+  const fullPanel = document.getElementById('ainews-full');
+  if (newsPanel) newsPanel.innerHTML = '<div class="news-loading">⟳ Fetching AI news…</div>';
+
+  // ── Static fallback shown immediately while fetching ──
+  const fallbackNews = [
+    { headline: 'Anthropic releases Claude Sonnet 4.6 with enhanced reasoning', summary: 'Anthropic\'s latest model brings improved agentic capabilities and longer context handling. Enterprise teams report significant gains in complex document analysis tasks.', category: 'LLM', source: 'Anthropic', relevance: 'Directly relevant — Claude powers this VinKP dashboard and Accenture AI adoption tools.' },
+    { headline: 'Microsoft Copilot expands enterprise Guidewire integrations', summary: 'Microsoft deepens its enterprise AI partner ecosystem with new insurance-sector integrations. Copilot for M365 now supports structured data extraction from policy documents.', category: 'Enterprise AI', source: 'Microsoft', relevance: 'Copilot is your primary VDI AI tool — new insurance integrations directly affect your workflow.' },
+    { headline: 'OpenAI launches o3 reasoning model for enterprise coding', summary: 'The new o3 model demonstrates strong performance on software engineering benchmarks. Enterprises adopting it report up to 40% reduction in code review cycles.', category: 'LLM', source: 'OpenAI', relevance: 'Relevant for Guidewire Gosu development and test automation on your programme.' },
+    { headline: 'Gartner: 80% of enterprise software will include AI by 2026', summary: 'Gartner\'s latest forecast shows AI embedded in virtually all enterprise applications within 18 months. Insurance and fintech sectors are among the fastest adopters.', category: 'Research', source: 'Gartner', relevance: 'Validates the AI adoption initiative you\'re running across your Guidewire programme team.' },
+    { headline: 'n8n raises $67M to expand AI workflow automation platform', summary: 'The open-source automation platform secures Series B funding to accelerate its AI agent orchestration capabilities. Over 50,000 enterprises now use n8n for no-code automation.', category: 'Agents', source: 'TechCrunch', relevance: 'n8n is part of your AI toolchain evaluation — this funding signals strong platform longevity.' },
+    { headline: 'EU AI Act enforcement begins for high-risk systems', summary: 'The European Union begins formal enforcement of the AI Act for high-risk AI applications. Insurance underwriting and claims processing systems fall under the regulated scope.', category: 'Policy', source: 'Reuters', relevance: 'Insurance AI systems including Guidewire integrations may be subject to new compliance requirements.' },
+  ];
+
+  // Show fallback immediately
+  renderAINewsPanel(fallbackNews);
+  renderAINewsView(fallbackNews);
+  aiNewsFetched = true;
+
+  // ── Then try live fetch (works when API key is injected by claude.ai) ──
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1500,
+        messages: [{
+          role: "user",
+          content: `You are an AI news briefing assistant for a Head of Platform at Accenture working on Guidewire insurance technology.
+
+Generate a briefing of 6 important recent AI developments that are relevant to: enterprise AI adoption, Guidewire/insurance tech, Microsoft Copilot, GitHub Copilot, AI agents, LLM advances, and regulatory/policy changes.
+
+Return ONLY a valid JSON array — no markdown fences, no preamble, no trailing text:
+[
+  {
+    "headline": "headline under 12 words",
+    "summary": "2 sentences covering what happened and why it matters",
+    "category": "LLM or Agents or Policy or Research or Enterprise AI or Robotics",
+    "source": "likely publication or company name",
+    "relevance": "one sentence on relevance to Guidewire/insurance/enterprise AI"
+  }
+]`
+        }]
+      })
+    });
+
+    if (!response.ok) {
+      console.warn('VinKP AI News: API returned', response.status, '— showing curated fallback');
+      return;
+    }
+
+    const data = await response.json();
+
+    // Handle both plain text and tool-use response blocks
+    const rawText = (data.content || [])
+      .filter(b => b.type === 'text')
+      .map(b => b.text)
+      .join('');
+
+    if (!rawText) {
+      console.warn('VinKP AI News: No text content in response — showing curated fallback');
+      return;
+    }
+
+    const clean = rawText.replace(/```json|```/g, '').trim();
+    const jsonStart = clean.indexOf('[');
+    const jsonEnd = clean.lastIndexOf(']') + 1;
+    if (jsonStart === -1 || jsonEnd === 0) {
+      console.warn('VinKP AI News: Could not find JSON array in response — showing curated fallback');
+      return;
+    }
+
+    const parsed = JSON.parse(clean.slice(jsonStart, jsonEnd));
+    if (Array.isArray(parsed) && parsed.length) {
+      renderAINewsPanel(parsed);
+      renderAINewsView(parsed);
+    }
+
+  } catch(e) {
+    // Fallback already shown — just log the real error
+    console.warn('VinKP AI News live fetch error:', e.message || e);
+  }
+}
+
+function renderAINewsPanel(items) {
+  document.getElementById('ai-news-panel').innerHTML = items.slice(0,4).map(item => `
+    <div class="news-item">
+      <div class="news-category">${item.category}</div>
+      <div class="news-headline">${item.headline}</div>
+      <div class="news-source">
+        <span>${item.source}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAINewsView(items) {
+  document.getElementById('ainews-full').innerHTML = items.map(item => `
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span class="tag tag-ai">${item.category}</span>
+        <span style="font-size:10px;color:var(--text-muted);font-family:var(--mono)">${item.source}</span>
+      </div>
+      <div class="card-title" style="padding-left:0;font-size:14px;margin-bottom:6px">${item.headline}</div>
+      <div class="card-desc" style="padding-left:0;margin-bottom:8px">${item.summary}</div>
+      <div style="background:rgba(0,194,203,0.07);border:1px solid rgba(0,194,203,0.15);border-radius:6px;padding:8px 10px">
+        <span style="font-size:10px;color:var(--teal);font-family:var(--mono)">💡 RELEVANCE</span>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:3px">${item.relevance}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadAINewsView() {
+  if (!aiNewsFetched) fetchAINews();
+}
+
+// ── STORAGE ──
+function saveToStorage() {
+  try {
+    localStorage.setItem('vinkp_data', JSON.stringify({
+      todos: state.todos, emails: state.emails,
+      reminders: state.reminders, training: state.training,
+      gwIssues: state.gwIssues
+    }));
+  } catch(e) {}
+}
+
+function loadFromStorage() {
+  try {
+    const saved = localStorage.getItem('vinkp_data');
+    if (saved) {
+      const d = JSON.parse(saved);
+      state.todos = d.todos || [];
+      state.emails = d.emails || [];
+      state.reminders = d.reminders || [];
+      state.training = d.training || [];
+      state.gwIssues = d.gwIssues || [];
+    }
+  } catch(e) {}
+}
+
+// ── SEED SAMPLE DATA (first load) ──
+let pbiSessions = [];
+let aiTipsFetched = false;
+
+function seedIfEmpty() {
+  if (state.todos.length || state.emails.length || state.gwIssues.length) return;
+  const today = new Date().toISOString().split('T')[0];
+
+  state.todos = [
+    { id: 1, title: 'Review PolicyCenter BAU release notes for July sprint', desc: 'Check config changes with offshore team before deployment window', priority: 'high', due: today, tags: ['Guidewire', 'PolicyCenter', 'Release'], done: false, type: 'todo' },
+    { id: 2, title: 'AI Adoption Series — finalise Week 3 deck', desc: 'Include Copilot demo and n8n automation walkthrough slides', priority: 'high', due: today, tags: ['AI', 'Accenture'], done: false, type: 'todo' },
+    { id: 3, title: 'QBE domain review — integration gateway impact', desc: 'Assess downstream effects of MuleSoft config update', priority: 'medium', due: today, tags: ['Guidewire', 'MuleSoft', 'QBE'], done: false, type: 'todo' },
+  ];
+  state.emails = [
+    { id: 10, title: 'Respond to Head of Technology re: programme status', desc: 'Cover go-live metrics, warranty period KPIs, and upcoming risks', priority: 'high', due: today, sender: 'HoT / Client Leadership', tags: ['Accenture', 'Guidewire'], done: false, type: 'email' },
+    { id: 11, title: 'Reply to Kaviya re: DataHub reconciliation findings', desc: 'Confirm sign-off on GL changes and escalation path', priority: 'medium', due: today, sender: 'Kaviya', tags: ['Guidewire', 'Datahub'], done: false, type: 'email' },
+  ];
+  state.reminders = [
+    { id: 20, title: 'Follow up: Biswa\'s UAT sign-off status', desc: 'Pending from last week — confirm with team', priority: 'medium', due: today, channel: 'Teams Message', tags: ['Guidewire'], done: false, type: 'reminder' },
+    { id: 21, title: 'Reminder: Year 5 selective school prep — HAST test date', desc: 'Check Pre-Uni New College enrolment deadline for Winter intensive', priority: 'low', due: today, channel: 'Self', tags: ['Personal'], done: false, type: 'reminder' },
+  ];
+  state.training = [
+    { id: 30, title: 'GitHub Copilot for Enterprise — Accenture MyLearning', desc: 'Complete module 3 and 4 this week', priority: 'medium', due: today, provider: 'Accenture MyLearning', tags: ['AI', 'Training'], done: false, type: 'training' },
+    { id: 31, title: 'Coursiv: AI Agents Fundamentals', desc: 'Enrol and complete intro module — relevant for team upskilling pitch', priority: 'medium', due: today, provider: 'Coursiv', tags: ['AI', 'Agents', 'Training'], done: false, type: 'training' },
+  ];
+  state.gwIssues = [
+    { id: 100, title: 'PolicyCenter: Batch job failure on overnight run', desc: 'Rating engine timeout at 02:14 AEST during nightly policy renewal batch. Approximately 340 policies unprocessed. Team investigating root cause — suspected DB lock contention post-MuleSoft config update.', teamsLink: 'https://teams.microsoft.com/l/message/guidewire-prod', severity: 'P1', module: 'PolicyCenter', logged: 'Today 07:30' },
+    { id: 101, title: 'BillingCenter: GL reconciliation mismatch post go-live', desc: 'Datahub sync delay of ~18 minutes causing $42K discrepancy in General Ledger as of morning run. Biswa and Danish investigating. No customer billing impact confirmed yet — monitoring closely.', teamsLink: 'https://teams.microsoft.com/l/message/guidewire-billing', severity: 'P2', module: 'BillingCenter', logged: 'Today 09:15' },
+  ];
+
+  // Seed PBI sessions across past months
+  const months = (offset) => {
+    const d = new Date(); d.setMonth(d.getMonth() - offset);
+    return d.toISOString().split('T')[0];
+  };
+  pbiSessions = [
+    { id: 200, date: months(5), tool: 'Copilot', usecase: 'Code generation / review', completed: 6, target: 10, saved: 3, notes: 'Early adoption phase' },
+    { id: 201, date: months(5), tool: 'GenWizard', usecase: 'Document / report generation', completed: 4, target: 8, saved: 2, notes: '' },
+    { id: 202, date: months(4), tool: 'Copilot', usecase: 'Guidewire config assistance', completed: 7, target: 10, saved: 4, notes: 'Used for Gosu snippets' },
+    { id: 203, date: months(4), tool: 'GenWizard', usecase: 'Email drafting & summarisation', completed: 6, target: 8, saved: 2.5, notes: '' },
+    { id: 204, date: months(3), tool: 'Both', usecase: 'Test script generation', completed: 9, target: 10, saved: 5, notes: 'Strong month' },
+    { id: 205, date: months(3), tool: 'Copilot', usecase: 'Data analysis & queries', completed: 7, target: 10, saved: 3.5, notes: '' },
+    { id: 206, date: months(2), tool: 'GenWizard', usecase: 'Meeting notes / transcript', completed: 8, target: 10, saved: 4, notes: 'AI adoption series prep' },
+    { id: 207, date: months(2), tool: 'Copilot', usecase: 'Prompt engineering / automation', completed: 9, target: 10, saved: 5, notes: '' },
+    { id: 208, date: months(1), tool: 'Both', usecase: 'Code generation / review', completed: 8, target: 10, saved: 4.5, notes: 'n8n workflow integration' },
+    { id: 209, date: months(1), tool: 'GenWizard', usecase: 'Document / report generation', completed: 7, target: 10, saved: 3, notes: '' },
+    { id: 210, date: months(0), tool: 'Copilot', usecase: 'Guidewire config assistance', completed: 6, target: 10, saved: 3, notes: 'Current month — in progress' },
+    { id: 211, date: months(0), tool: 'GenWizard', usecase: 'Email drafting & summarisation', completed: 5, target: 10, saved: 2, notes: 'Current month' },
+  ];
+}
+
+// ── POWER BI DASHBOARD ──
+
+// ── Chart helpers ──
+function drawRing(canvasId, pct, color, trackColor) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 60, cy = 60, r = 48, lw = 10;
+  ctx.clearRect(0, 0, 120, 120);
+  // Track
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = trackColor || 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke();
+  // Fill
+  const end = (pct / 100) * Math.PI * 2 - Math.PI / 2;
+  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, end);
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke();
+  // Label
+  ctx.fillStyle = color;
+  ctx.font = 'bold 16px DM Mono, monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(Math.round(pct) + '%', cx, cy);
+}
+
+function drawBars(sessions) {
+  const canvas = document.getElementById('bar-history');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.parentElement.clientWidth - 32 || 340;
+  canvas.width = W; canvas.height = 160;
+  ctx.clearRect(0, 0, W, 160);
+
+  // Build 6 month buckets
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({ label: d.toLocaleString('en-AU', { month: 'short', year: '2-digit' }), completed: 0, target: 0 });
+  }
+  sessions.forEach(s => {
+    const d = new Date(s.date);
+    for (let i = 0; i < 6; i++) {
+      const ref = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+      if (d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth()) {
+        months[i].completed += Number(s.completed) || 0;
+        months[i].target += Number(s.target) || 0;
+      }
+    }
+  });
+
+  const barW = Math.floor((W - 40) / 6) - 6;
+  const maxPct = 100;
+  const chartH = 120;
+  const baseY = 135;
+
+  months.forEach((m, i) => {
+    const pct = m.target > 0 ? Math.min(100, Math.round(m.completed / m.target * 100)) : 0;
+    const barH = Math.max(2, (pct / maxPct) * chartH);
+    const x = 20 + i * (barW + 6);
+    const color = pct >= 80 ? '#27AE60' : pct >= 50 ? '#F3961A' : '#E74C3C';
+
+    // Bar
+    ctx.fillStyle = color + '33';
+    ctx.roundRect ? ctx.roundRect(x, baseY - chartH, barW, chartH, 3) : ctx.fillRect(x, baseY - chartH, barW, chartH);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.roundRect ? ctx.roundRect(x, baseY - barH, barW, barH, 3) : ctx.fillRect(x, baseY - barH, barW, barH);
+    ctx.fill();
+
+    // Pct label on bar
+    if (pct > 10) {
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px DM Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(pct + '%', x + barW / 2, baseY - barH + 12);
+    }
+
+    // Month label
+    ctx.fillStyle = '#7A96B0';
+    ctx.font = '9px DM Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(m.label, x + barW / 2, baseY + 14);
+  });
+
+  // Axis line
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(14, baseY); ctx.lineTo(W - 4, baseY); ctx.stroke();
+}
+
+// ── Open / close modal ──
+function openLogSessionModal() {
+  document.getElementById('pbi-modal').classList.add('open');
+  document.getElementById('sess-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('sess-completed').value = '';
+  document.getElementById('sess-target').value = '';
+  document.getElementById('sess-saved').value = '';
+  document.getElementById('sess-notes').value = '';
+  setTimeout(() => document.getElementById('sess-completed').focus(), 100);
+}
+function closePBIModal() {
+  document.getElementById('pbi-modal').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'pbi-modal') closePBIModal();
+});
+
+// ── Save session ──
+function saveSession() {
+  const completed = parseFloat(document.getElementById('sess-completed').value);
+  const target = parseFloat(document.getElementById('sess-target').value);
+  if (isNaN(completed) || isNaN(target) || target <= 0) {
+    document.getElementById('sess-completed').style.borderColor = 'var(--red)';
+    document.getElementById('sess-target').style.borderColor = 'var(--red)';
+    return;
+  }
+  document.getElementById('sess-completed').style.borderColor = '';
+  document.getElementById('sess-target').style.borderColor = '';
+
+  pbiSessions.unshift({
+    id: Date.now(),
+    date: document.getElementById('sess-date').value,
+    tool: document.getElementById('sess-tool').value,
+    usecase: document.getElementById('sess-usecase').value,
+    completed,
+    target,
+    saved: parseFloat(document.getElementById('sess-saved').value) || 0,
+    notes: document.getElementById('sess-notes').value.trim()
+  });
+
+  closePBIModal();
+  renderPBIDashboard();
+  savePBIToStorage();
+}
+
+function deleteSession(id) {
+  pbiSessions = pbiSessions.filter(s => s.id !== id);
+  renderPBIDashboard();
+  savePBIToStorage();
+}
+
+// ── Main render ──
+function renderPBIDashboard() {
+  if (document.getElementById('view-powerbi').style.display === 'none' &&
+      !document.getElementById('view-powerbi').classList.contains('visible')) return;
+
+  const copilotSessions = pbiSessions.filter(s => s.tool === 'Copilot' || s.tool === 'Both');
+  const gwSessions = pbiSessions.filter(s => s.tool === 'GenWizard' || s.tool === 'Both');
+
+  const totalC = copilotSessions.reduce((a,s) => a + s.completed, 0);
+  const targetC = copilotSessions.reduce((a,s) => a + s.target, 0);
+  const totalG = gwSessions.reduce((a,s) => a + s.completed, 0);
+  const targetG = gwSessions.reduce((a,s) => a + s.target, 0);
+  const totalAll = pbiSessions.reduce((a,s) => a + s.completed, 0);
+  const targetAll = pbiSessions.reduce((a,s) => a + s.target, 0);
+
+  const pctC = targetC > 0 ? Math.min(100, Math.round(totalC / targetC * 100)) : 0;
+  const pctG = targetG > 0 ? Math.min(100, Math.round(totalG / targetG * 100)) : 0;
+  const pctAll = targetAll > 0 ? Math.min(100, Math.round(totalAll / targetAll * 100)) : 0;
+
+  drawRing('ring-overall', pctAll, '#F3961A');
+  drawRing('ring-copilot', pctC, '#64a0ff');
+  drawRing('ring-genwiz', pctG, '#a764ff');
+
+  document.getElementById('ring-overall-label').textContent = pctAll + '%';
+  document.getElementById('ring-copilot-label').textContent = pctC + '%';
+  document.getElementById('ring-genwiz-label').textContent = pctG + '%';
+
+  const overallStatus = pctAll >= 80 ? '✅ On track' : pctAll >= 50 ? '⚠️ Needs attention' : '🔴 Below target';
+  document.getElementById('ring-overall-sub').textContent = overallStatus + ' · Target: 80%';
+  document.getElementById('ring-copilot-sub').textContent = `${totalC} of ${targetC} sessions`;
+  document.getElementById('ring-genwiz-sub').textContent = `${totalG} of ${targetG} tasks`;
+
+  drawBars(pbiSessions);
+  renderSessionLog();
+}
+
+function renderSessionLog() {
+  const el = document.getElementById('session-log-list');
+  const label = document.getElementById('session-count-label');
+  if (!el) return;
+  label.textContent = pbiSessions.length + ' session' + (pbiSessions.length !== 1 ? 's' : '');
+
+  if (!pbiSessions.length) {
+    el.innerHTML = '<div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);text-align:center;padding:20px 0">No sessions logged yet</div>';
+    return;
+  }
+
+  const toolColors = { Copilot: '#64a0ff', GenWizard: '#a764ff', Both: '#F3961A', Other: '#00C2CB' };
+  el.innerHTML = pbiSessions.slice(0, 20).map(s => {
+    const pct = Math.min(100, Math.round(s.completed / s.target * 100));
+    const col = toolColors[s.tool] || '#F3961A';
+    const barPct = pct + '%';
+    return `
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:9px;font-family:var(--mono);background:${col}22;color:${col};border:1px solid ${col}55;border-radius:3px;padding:1px 5px">${s.tool}</span>
+            <span style="font-size:11px;color:var(--text)">${s.usecase}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-family:var(--mono);font-size:11px;color:${col}">${pct}%</span>
+            <button onclick="deleteSession(${s.id})" style="font-size:9px;font-family:var(--mono);background:transparent;border:none;color:var(--text-muted);cursor:pointer;padding:0">✕</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden">
+            <div style="height:100%;width:${barPct};background:${col};border-radius:2px;transition:width 0.4s"></div>
+          </div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text-muted)">${s.completed}/${s.target} · ${s.date}${s.saved ? ' · ⏱ ' + s.saved + 'h saved' : ''}</span>
+        </div>
+        ${s.notes ? `<div style="font-size:11px;color:var(--text-muted);font-style:italic">${s.notes}</div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+// ── AI Productivity Tips (Claude API) ──
+async function fetchAITips() {
+  const panel = document.getElementById('ai-tips-panel');
+  panel.innerHTML = '<div style="font-size:12px;color:var(--text-muted);font-family:var(--mono);text-align:center;padding:20px 0">⟳ Generating personalised tips…</div>';
+
+  try {
+    const totalSessions = pbiSessions.length;
+    const copilotCount = pbiSessions.filter(s => s.tool === 'Copilot' || s.tool === 'Both').length;
+    const gwCount = pbiSessions.filter(s => s.tool === 'GenWizard' || s.tool === 'Both').length;
+    const totalSaved = pbiSessions.reduce((a, s) => a + (s.saved || 0), 0).toFixed(1);
+    const totalAll = pbiSessions.reduce((a,s) => a + s.completed, 0);
+    const targetAll = pbiSessions.reduce((a,s) => a + s.target, 0);
+    const overallPct = targetAll > 0 ? Math.round(totalAll / targetAll * 100) : 0;
+
+    const prompt = `You are an AI productivity coach for a Head of Platform at Accenture working on a Guidewire insurance programme. 
+The user primarily uses GitHub Copilot and Gen Wizard on their VDI. Their current AI usage stats:
+- Overall completion: ${overallPct}% (target 80%)
+- Copilot sessions logged: ${copilotCount}
+- Gen Wizard sessions logged: ${gwCount}
+- Total hours saved via AI: ${totalSaved}h
+- Total sessions: ${totalSessions}
+
+Give exactly 5 highly specific, actionable tips to increase AI productivity and usage rate. 
+Focus on: Copilot for Guidewire Gosu code, policy config, test generation; Gen Wizard for Accenture document workflows; prompt engineering strategies; tracking habits to improve Power BI metrics.
+
+Return ONLY a JSON array (no markdown, no preamble):
+[
+  {
+    "tip": "concise action in 10 words or less",
+    "detail": "2 sentence specific explanation with concrete example",
+    "tool": "Copilot or GenWizard or Both",
+    "impact": "high or medium"
+  }
+]`;
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const raw = data.content.map(b => b.type === 'text' ? b.text : '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const tips = JSON.parse(clean.slice(clean.indexOf('['), clean.lastIndexOf(']') + 1));
+
+    const toolColors = { Copilot: '#64a0ff', GenWizard: '#a764ff', Both: '#F3961A' };
+    panel.innerHTML = tips.map(t => `
+      <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span style="font-size:9px;font-family:var(--mono);background:${toolColors[t.tool] || '#F3961A'}22;color:${toolColors[t.tool] || '#F3961A'};border:1px solid ${toolColors[t.tool] || '#F3961A'}44;border-radius:3px;padding:1px 5px">${t.tool}</span>
+          ${t.impact === 'high' ? '<span style="font-size:9px;font-family:var(--mono);background:rgba(39,174,96,0.15);color:#52be80;border:1px solid rgba(39,174,96,0.3);border-radius:3px;padding:1px 5px">HIGH IMPACT</span>' : ''}
+          <span style="font-size:12px;font-weight:600;color:var(--text)">${t.tip}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-dim);line-height:1.5">${t.detail}</div>
+      </div>`).join('');
+    aiTipsFetched = true;
+  } catch(e) {
+    panel.innerHTML = '<div style="font-size:11px;color:var(--red);font-family:var(--mono);text-align:center;padding:10px">⚠ Could not load tips. Check connection.</div>';
+  }
+}
+
+function savePBINotes() {
+  try { localStorage.setItem('vinkp_pbi_notes', document.getElementById('pbi-notes').value); } catch(e) {}
+}
+
+function savePBIToStorage() {
+  try { localStorage.setItem('vinkp_pbi_sessions', JSON.stringify(pbiSessions)); } catch(e) {}
+}
+
+function loadPBIFromStorage() {
+  try {
+    const s = localStorage.getItem('vinkp_pbi_sessions');
+    if (s) pbiSessions = JSON.parse(s);
+    const n = localStorage.getItem('vinkp_pbi_notes');
+    const el = document.getElementById('pbi-notes');
+    if (n && el) el.value = n;
+  } catch(e) {}
+}
+
+function refreshPBIFrame() {
+  const f = document.getElementById('pbi-iframe');
+  if (f) f.src = f.src;
+}
+
+// ── INIT deferred to after all functions loaded ──
+</script>
+<!-- LOG SESSION MODAL -->
+<div class="modal-overlay" id="pbi-modal">
+  <div class="modal" style="width:520px">
+    <div class="modal-title" style="color:#F3961A">📊 Log AI Tool Session</div>
+    <div class="form-row-2">
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-input" id="sess-date">
+      </div>
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Tool Used</label>
+        <select class="form-select" id="sess-tool">
+          <option value="Copilot">GitHub Copilot (VDI)</option>
+          <option value="GenWizard">Gen Wizard (VDI)</option>
+          <option value="Both">Copilot + Gen Wizard</option>
+          <option value="Other">Other AI Tool</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row-2" style="margin-top:12px">
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Sessions / Tasks Completed</label>
+        <input type="number" class="form-input" id="sess-completed" min="0" placeholder="e.g. 8">
+      </div>
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Target / Goal for Period</label>
+        <input type="number" class="form-input" id="sess-target" min="1" placeholder="e.g. 10">
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:12px">
+      <label class="form-label">Use Case / Activity</label>
+      <select class="form-select" id="sess-usecase">
+        <option>Code generation / review</option>
+        <option>Email drafting & summarisation</option>
+        <option>Document / report generation</option>
+        <option>Guidewire config assistance</option>
+        <option>Test script generation</option>
+        <option>Meeting notes / transcript</option>
+        <option>Data analysis & queries</option>
+        <option>Prompt engineering / automation</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-row" style="margin-top:12px">
+      <label class="form-label">Time Saved (estimated hours)</label>
+      <input type="number" class="form-input" id="sess-saved" min="0" step="0.5" placeholder="e.g. 2.5">
+    </div>
+    <div class="form-row" style="margin-top:12px">
+      <label class="form-label">Notes (optional)</label>
+      <input type="text" class="form-input" id="sess-notes" placeholder="Key outcome or observation…">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closePBIModal()">Cancel</button>
+      <button class="btn-save" onclick="saveSession()" style="background:#F3961A;color:#000">Save Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- SMART IMPORT MODAL -->
+<div class="modal-overlay" id="smart-import-modal">
+  <div class="modal" style="width:560px;max-height:88vh;overflow-y:auto">
+    <div class="modal-title" style="color:var(--teal)">✨ Smart Import — Auto-Extract Work Items</div>
+    <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.5">
+      Paste an email, Teams message, meeting notes, or any text below. Claude will read it and automatically extract tasks, emails to respond to, reminders, and training items — ready to add to your dashboard.
+    </div>
+    <div class="form-row">
+      <label class="form-label">Source Type</label>
+      <select class="form-select" id="si-source">
+        <option value="email">📧 Email</option>
+        <option value="teams">💬 Teams Message</option>
+        <option value="notes">📝 Meeting Notes</option>
+        <option value="other">📄 Other Text</option>
+      </select>
+    </div>
+    <div class="form-row" style="margin-top:10px">
+      <label class="form-label">Paste Content Here *</label>
+      <textarea id="si-content" placeholder="Paste your email, Teams message, or notes here…"
+        style="width:100%;height:160px;background:var(--bg);border:1px solid var(--border-bright);border-radius:6px;color:var(--text);padding:10px;font-size:12px;font-family:var(--sans);resize:vertical;outline:none;line-height:1.6"></textarea>
+    </div>
+    <div id="si-results" style="display:none;margin-top:14px">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">📋 Extracted Items — Select to Import</div>
+      <div id="si-items-list"></div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button onclick="importSelected()" style="flex:1;padding:9px;background:var(--teal);border:none;border-radius:6px;color:#000;font-weight:700;font-size:13px;cursor:pointer">✓ Import Selected Items</button>
+        <button onclick="document.getElementById('si-results').style.display='none'" style="padding:9px 16px;background:transparent;border:1px solid var(--border-bright);border-radius:6px;color:var(--text-dim);font-size:12px;cursor:pointer">← Re-extract</button>
+      </div>
+    </div>
+    <div id="si-loading" style="display:none;text-align:center;padding:20px 0;font-family:var(--mono);font-size:12px;color:var(--text-muted)">
+      ⟳ Reading content and extracting items…
+    </div>
+    <div class="modal-actions" id="si-main-actions">
+      <button class="btn-cancel" onclick="closeSmartImport()">Cancel</button>
+      <button class="btn-save" onclick="runSmartImport()">✨ Extract Items</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERSONAL / HOMEWORK MODAL -->
+<div class="modal-overlay" id="personal-modal">
+  <div class="modal" style="width:500px">
+    <div class="modal-title" style="color:#a764ff" id="ps-modal-title">📚 Add Homework</div>
+    <div class="form-row">
+      <label class="form-label">Task / Topic *</label>
+      <input type="text" class="form-input" id="ps-item-title" placeholder="e.g. Reading comprehension worksheet — Unit 3">
+    </div>
+    <div class="form-row-2" style="margin-top:10px">
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Subject</label>
+        <select class="form-select" id="ps-subject">
+          <option>English</option><option>Maths</option><option>Reading</option>
+          <option>Writing</option><option>WEMT / OC</option><option>Science</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Week #</label>
+        <select class="form-select" id="ps-week">
+          <option value="">—</option>
+          <option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option>
+          <option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option>
+          <option value="7">Week 7</option><option value="8">Week 8</option><option value="9">Week 9</option>
+          <option value="10">Week 10</option><option value="11">Week 11</option><option value="12">Week 12</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row-2" style="margin-top:10px">
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Due Date</label>
+        <input type="date" class="form-input" id="ps-due">
+      </div>
+      <div class="form-row" style="margin:0">
+        <label class="form-label">Priority</label>
+        <select class="form-select" id="ps-priority">
+          <option value="high">🔴 High</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:10px">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="ps-cyberschool" style="accent-color:#a764ff;width:14px;height:14px">
+        <span class="form-label" style="margin:0">Link to CyberSchool (online homework)</span>
+      </label>
+    </div>
+    <div class="form-row" style="margin-top:10px" id="ps-extra-row"></div>
+    <div class="form-row" style="margin-top:10px">
+      <label class="form-label">Notes</label>
+      <input type="text" class="form-input" id="ps-item-notes" placeholder="Tutor instructions, page numbers, specific focus…">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closePSModal()">Cancel</button>
+      <button class="btn-save" onclick="savePSItem()" style="background:#a764ff">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// ── SMART IMPORT (Claude-powered) ──
+// ═══════════════════════════════════════
+let siExtracted = [];
+
+function openSmartImport() {
+  document.getElementById('smart-import-modal').classList.add('open');
+  document.getElementById('si-content').value = '';
+  document.getElementById('si-results').style.display = 'none';
+  document.getElementById('si-loading').style.display = 'none';
+  document.getElementById('si-main-actions').style.display = 'flex';
+  siExtracted = [];
+}
+function closeSmartImport() {
+  document.getElementById('smart-import-modal').classList.remove('open');
+}
+document.getElementById('smart-import-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeSmartImport();
+});
+
+async function runSmartImport() {
+  const content = document.getElementById('si-content').value.trim();
+  if (!content) { document.getElementById('si-content').style.borderColor='var(--red)'; return; }
+  document.getElementById('si-content').style.borderColor = '';
+  const source = document.getElementById('si-source').value;
+
+  document.getElementById('si-main-actions').style.display = 'none';
+  document.getElementById('si-loading').style.display = 'block';
+  document.getElementById('si-results').style.display = 'none';
+
+  const today = new Date().toISOString().split('T')[0];
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1500,
+        messages: [{
+          role: "user",
+          content: `You are a work-item extractor for a Head of Platform at Accenture working on a Guidewire insurance programme.
+
+Source type: ${source}
+Today's date: ${today}
+
+Analyse this content and extract ALL actionable items. Classify each as: todo, email, reminder, or training.
+
+Content:
+"""
+${content}
+"""
+
+Return ONLY a JSON array (no markdown, no preamble):
+[
+  {
+    "type": "todo|email|reminder|training",
+    "title": "clear action title under 12 words",
+    "desc": "one sentence of context or detail",
+    "priority": "high|medium|low",
+    "due": "YYYY-MM-DD or empty string",
+    "tags": ["tag1","tag2"],
+    "sender": "name if email type, else empty",
+    "provider": "platform if training type, else empty"
+  }
+]
+
+Rules:
+- Extract every concrete action, follow-up, response needed, or training mentioned
+- Infer priority from urgency language (urgent/critical/ASAP = high; please/when you can = low)
+- Infer due date from relative phrases like "by EOD", "this week", "tomorrow" using today as reference
+- Tag Guidewire-related items with "Guidewire" and the module name (PolicyCenter, BillingCenter, etc)
+- Tag AI-related items with "AI"
+- If nothing actionable, return []`
+        }]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content.map(b => b.type === 'text' ? b.text : '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    siExtracted = JSON.parse(clean.slice(clean.indexOf('['), clean.lastIndexOf(']') + 1));
+
+    document.getElementById('si-loading').style.display = 'none';
+
+    if (!siExtracted.length) {
+      document.getElementById('si-items-list').innerHTML = '<div style="font-size:12px;color:var(--text-muted);font-family:var(--mono);text-align:center;padding:12px">No actionable items found. Try pasting more specific content.</div>';
+    } else {
+      const typeColors = { todo:'var(--teal)', email:'#5dade2', reminder:'var(--amber)', training:'#52be80' };
+      const typeIcons  = { todo:'✅', email:'📧', reminder:'🔔', training:'🎓' };
+      document.getElementById('si-items-list').innerHTML = siExtracted.map((item, i) => `
+        <div style="display:flex;align-items:flex-start;gap:10px;background:var(--surface2);border:1px solid var(--border-bright);border-radius:8px;padding:10px 12px;margin-bottom:8px">
+          <input type="checkbox" id="si-check-${i}" checked style="margin-top:2px;accent-color:var(--teal);width:14px;height:14px;flex-shrink:0">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+              <span style="font-size:10px;font-family:var(--mono);background:${typeColors[item.type]}22;color:${typeColors[item.type]};border:1px solid ${typeColors[item.type]}44;border-radius:3px;padding:1px 6px">${typeIcons[item.type]} ${item.type}</span>
+              <span style="font-size:10px;font-family:var(--mono);background:${item.priority==='high'?'rgba(231,76,60,0.15)':item.priority==='low'?'rgba(39,174,96,0.12)':'rgba(245,166,35,0.12)'};color:${item.priority==='high'?'var(--red)':item.priority==='low'?'var(--green)':'var(--amber)'};border-radius:3px;padding:1px 6px">${item.priority}</span>
+              ${item.due ? `<span style="font-size:10px;font-family:var(--mono);color:var(--text-muted)">📅 ${item.due}</span>` : ''}
+              ${(item.tags||[]).map(t=>`<span style="font-size:10px;font-family:var(--mono);background:rgba(0,194,203,0.08);color:var(--teal);border-radius:3px;padding:1px 5px">${t}</span>`).join('')}
+            </div>
+            <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px">${item.title}</div>
+            ${item.desc ? `<div style="font-size:11px;color:var(--text-dim)">${item.desc}</div>` : ''}
+            ${item.sender ? `<div style="font-size:10px;color:var(--text-muted);font-family:var(--mono);margin-top:2px">From: ${item.sender}</div>` : ''}
+          </div>
+        </div>`).join('');
+    }
+    document.getElementById('si-results').style.display = 'block';
+  } catch(e) {
+    document.getElementById('si-loading').style.display = 'none';
+    document.getElementById('si-items-list').innerHTML = `<div style="font-size:12px;color:var(--red);font-family:var(--mono);text-align:center;padding:12px">⚠ Extraction failed. Check connection and try again.</div>`;
+    document.getElementById('si-results').style.display = 'block';
+  }
+}
+
+function importSelected() {
+  const listMap = { todo:'todos', email:'emails', reminder:'reminders', training:'training' };
+  let count = 0;
+  siExtracted.forEach((item, i) => {
+    const cb = document.getElementById('si-check-' + i);
+    if (!cb || !cb.checked) return;
+    const mapped = {
+      id: Date.now() + i,
+      title: item.title,
+      desc: item.desc || '',
+      priority: item.priority || 'medium',
+      due: item.due || new Date().toISOString().split('T')[0],
+      tags: item.tags || [],
+      teamsLink: item.teamsLink || '',
+      done: false,
+      created: new Date().toISOString(),
+      type: item.type,
+      source: 'smart-import'
+    };
+    if (item.type === 'email') mapped.sender = item.sender || '';
+    if (item.type === 'training') mapped.provider = item.provider || '';
+    if (item.type === 'reminder') mapped.channel = 'Email';
+    const key = listMap[item.type];
+    if (key) { state[key].unshift(mapped); count++; }
+  });
+  saveToStorage();
+  renderAll();
+  closeSmartImport();
+  if (count) {
+    // Flash confirmation
+    const flash = document.createElement('div');
+    flash.textContent = `✓ ${count} item${count>1?'s':''} imported successfully`;
+    flash.style.cssText = 'position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;padding:10px 20px;border-radius:8px;font-family:var(--mono);font-size:13px;z-index:999;animation:fadeIn 0.2s';
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 3000);
+  }
+}
+
+// ═══════════════════════════════════════
+// ── PERSONAL / PRE-UNI SECTION ──
+// ═══════════════════════════════════════
+let psItems = [];
+let psCurrentType = 'homework';
+let psSubjectFilter = 'All';
+
+function openPersonalModal(type) {
+  psCurrentType = type;
+  document.getElementById('ps-modal-title').textContent = type === 'homework' ? '📚 Add Homework / Task' : '📅 Add Exam / Test';
+  document.getElementById('ps-item-title').value = '';
+  document.getElementById('ps-item-notes').value = '';
+  document.getElementById('ps-priority').value = 'medium';
+  document.getElementById('ps-due').value = new Date().toISOString().split('T')[0];
+  document.getElementById('ps-week').value = '';
+  const cb = document.getElementById('ps-cyberschool');
+  if (cb) cb.checked = false;
+  const extraRow = document.getElementById('ps-extra-row');
+  if (extraRow) {
+    extraRow.innerHTML = type === 'exam'
+      ? `<label class="form-label">Test Name / Provider</label>
+         <input type="text" class="form-input" id="ps-exam-name" placeholder="e.g. WEMT Practice Test 4, Pre-Uni Mock, HAST Trial">`
+      : '';
+  }
+  document.getElementById('personal-modal').classList.add('open');
+  setTimeout(() => document.getElementById('ps-item-title').focus(), 100);
+}
+function closePSModal() {
+  document.getElementById('personal-modal').classList.remove('open');
+}
+document.getElementById('personal-modal').addEventListener('click', function(e) {
+  if (e.target === this) closePSModal();
+});
+
+function savePSItem() {
+  const title = document.getElementById('ps-item-title').value.trim();
+  if (!title) { document.getElementById('ps-item-title').style.borderColor='var(--red)'; return; }
+  document.getElementById('ps-item-title').style.borderColor='';
+  const item = {
+    id: Date.now(),
+    type: psCurrentType,
+    title,
+    subject: document.getElementById('ps-subject').value,
+    week: document.getElementById('ps-week')?.value || '',
+    due: document.getElementById('ps-due').value,
+    priority: document.getElementById('ps-priority').value,
+    notes: document.getElementById('ps-item-notes').value.trim(),
+    cyberschool: document.getElementById('ps-cyberschool')?.checked || false,
+    examName: (document.getElementById('ps-exam-name')||{}).value || '',
+    done: false,
+    created: new Date().toISOString()
+  };
+  psItems.unshift(item);
+  closePSModal();
+  renderPersonal();
+  savePSToStorage();
+}
+
+function deletePSItem(id) {
+  psItems = psItems.filter(i => i.id !== id);
+  renderPersonal();
+  savePSToStorage();
+}
+function markPSDone(id) {
+  const item = psItems.find(i => i.id === id);
+  if (item) { item.done = !item.done; renderPersonal(); savePSToStorage(); }
+}
+
+function filterSubject(subj) {
+  psSubjectFilter = subj;
+  document.querySelectorAll('.ps-subject-btn').forEach(b => {
+    const isActive = b.dataset.subject === subj;
+    b.style.background = isActive ? 'rgba(167,100,255,0.15)' : 'var(--surface)';
+    b.style.borderColor = isActive ? 'rgba(167,100,255,0.4)' : 'var(--border)';
+    b.style.color = isActive ? '#a764ff' : 'var(--text-dim)';
+  });
+  renderPersonal();
+}
+
+// ── WEEK 1-12 TRACKER — correct structure ──
+// SOQ = 4 tests across the 12-week term (not weekly per subject)
+// SOQ test weeks: 3, 6, 9, 12  (end of each 3-week block)
+// Online HW = every week, covering these subjects:
+const SOQ_WEEKS   = [3, 6, 9, 12];   // weeks where SOQ tests occur
+const SOQ_LABELS  = ['SOQ Test 1', 'SOQ Test 2', 'SOQ Test 3', 'SOQ Test 4'];
+const ONLINE_SUBJECTS = [
+  'English', 'Mathematical Reasoning', 'Thinking Skills', 'Writing', 'Reading Comprehension', 'Science'
+];
+const SUBJ_COL = {
+  English:'#5dade2', 'Mathematical Reasoning':'#F3961A', 'Thinking Skills':'#a764ff',
+  Writing:'#52be80', 'Reading Comprehension':'#00C2CB', Science:'#e74c3c',
+  Maths:'#F3961A', 'WEMT / OC':'#e74c3c', Other:'#7A96B0'
+};
+const SUBJECTS_LIST = ONLINE_SUBJECTS; // keep alias for other code
+
+function getWeekData() {
+  try {
+    const saved = localStorage.getItem('vinkp_week_data_v2'); // v2 = new structure
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+
+  const data = { soq: {}, weeks: {} };
+
+  // SOQ: 4 tests across the term — null=N/A, false=Pending, true=Done
+  // Default: all 4 SOQ tests are PENDING (outstanding, needs action)
+  SOQ_LABELS.forEach((label, i) => {
+    data.soq[i] = false; // false = Pending/Outstanding
+  });
+
+  // Online HW: weeks 1-12, each subject each week = Pending by default
+  for (let w = 1; w <= 12; w++) {
+    data.weeks[w] = {};
+    ONLINE_SUBJECTS.forEach(s => {
+      data.weeks[w][s] = false; // false = Pending/Outstanding (needs action)
+    });
+  }
+  return data;
+}
+
+function saveWeekData(data) {
+  try { localStorage.setItem('vinkp_week_data_v2', JSON.stringify(data)); } catch(e) {}
+}
+
+// Cycle: false (Pending) → true (Done) → false (Pending)
+// To set N/A, hold Shift+click
+function toggleWeekTask(week, type, subject, idx) {
+  const data = getWeekData();
+  if (type === 'soq') {
+    data.soq[idx] = !data.soq[idx];
+  } else {
+    data.weeks[week][subject] = !data.weeks[week][subject];
+  }
+  saveWeekData(data);
+  renderWeekDashboard();
+}
+
+function toggleSOQ(idx) {
+  const data = getWeekData();
+  data.soq[idx] = !data.soq[idx];
+  saveWeekData(data);
+  renderWeekDashboard();
+}
+
+function renderWeekDashboard() {
+  const data = getWeekData();
+  const currentWeek = parseInt(document.getElementById('pw-current-week')?.value || 1);
+
+  // ── SOQ: 4 tests per term ──
+  const soqTotal = SOQ_LABELS.length;
+  const soqDone  = Object.values(data.soq).filter(v => v === true).length;
+  const soqPend  = soqTotal - soqDone;
+  const soqPct   = Math.round(soqDone / soqTotal * 100);
+
+  // ── Online HW: active weeks 1..currentWeek, all subjects ──
+  let onlineTotal = 0, onlineDone = 0, onlinePend = 0;
+  for (let w = 1; w <= currentWeek; w++) {
+    ONLINE_SUBJECTS.forEach(s => {
+      const v = data.weeks[w]?.[s];
+      if (v === undefined) return;
+      onlineTotal++;
+      if (v === true) onlineDone++; else onlinePend++;
+    });
+  }
+  const onlinePct = onlineTotal ? Math.round(onlineDone / onlineTotal * 100) : 0;
+
+  // Overdue online = pending in past weeks
+  let overdueOnline = 0;
+  for (let w = 1; w < currentWeek; w++) {
+    ONLINE_SUBJECTS.forEach(s => { if (data.weeks[w]?.[s] === false) overdueOnline++; });
+  }
+  // Overdue SOQ = pending test whose scheduled week has passed
+  let overdueSOQ = 0;
+  SOQ_WEEKS.forEach((testWk, idx) => {
+    if (testWk < currentWeek && data.soq[idx] === false) overdueSOQ++;
+  });
+  const overdueAll = overdueSOQ + overdueOnline;
+  const pendAll    = soqPend + onlinePend;
+  const totalAll   = soqTotal + onlineTotal;
+  const doneAll    = soqDone  + onlineDone;
+  const pctAll     = totalAll ? Math.round(doneAll / totalAll * 100) : 0;
+
+  const set = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  set('pw-total-pct',    pctAll    + '%');
+  set('pw-soq-pct',      soqPct    + '%');
+  set('pw-online-pct',   onlinePct + '%');
+  set('pw-pending',      pendAll);
+  set('pw-overdue',      overdueAll);
+  set('pw-soq-label',    soqDone + ' done · ' + soqPend + ' outstanding');
+  set('pw-online-label', onlineDone + ' done · ' + onlinePend + ' outstanding');
+  set('pw-pending-label', 'SOQ + Online Wk1–' + currentWeek);
+  set('pw-overdue-label', 'Past due');
+
+  // ── Week grid ──
+  const grid = document.getElementById('pw-week-grid');
+  if (!grid) return;
+  grid.innerHTML = Array.from({length: 12}, (_, i) => {
+    const w         = i + 1;
+    const isFuture  = w > currentWeek;
+    const isCurrent = w === currentWeek;
+    const isPast    = w < currentWeek;
+    const isSOQWeek = SOQ_WEEKS.includes(w);
+    const soqIdx    = SOQ_WEEKS.indexOf(w);
+    const soqState  = isSOQWeek ? data.soq[soqIdx] : null;
+
+    let wOnlineDone = 0, wOnlinePend = 0;
+    ONLINE_SUBJECTS.forEach(s => {
+      const v = data.weeks[w]?.[s];
+      if (v === true) wOnlineDone++; else if (v === false) wOnlinePend++;
+    });
+    const wOnlineTotal = wOnlineDone + wOnlinePend;
+    const wOnlinePct   = wOnlineTotal ? Math.round(wOnlineDone / wOnlineTotal * 100) : 0;
+    const wHasOverdue  = isPast && wOnlinePend > 0;
+
+    const borderColor = isCurrent ? '#a764ff'
+      : wHasOverdue ? 'rgba(231,76,60,0.5)'
+      : wOnlineTotal > 0 && wOnlinePct === 100 ? 'rgba(39,174,96,0.4)'
+      : 'var(--border)';
+    const bgColor = isCurrent ? 'rgba(167,100,255,0.1)' : isFuture ? 'rgba(255,255,255,0.02)' : 'var(--surface2)';
+    const barH = wOnlineTotal ? Math.max(2, wOnlinePct * 0.32) : 0;
+    const soqBadge = isSOQWeek
+      ? '<div style="font-size:8px;padding:1px 3px;border-radius:3px;margin:2px auto 0;width:fit-content;background:' +
+        (soqState ? 'rgba(39,174,96,0.25)' : 'rgba(245,166,35,0.2)') +
+        ';color:' + (soqState ? 'var(--green)' : 'var(--amber)') +
+        ';font-family:var(--mono)">' + (soqState ? 'SOQ✓' : 'SOQ⏳') + '</div>' : '';
+
+    return '<div onclick="' + (isFuture ? '' : 'selectWeek(' + w + ')') + '"' +
+      ' style="background:' + bgColor + ';border:1px solid ' + borderColor + ';border-radius:7px;' +
+      'padding:7px 4px;text-align:center;cursor:' + (isFuture ? 'default' : 'pointer') + ';' +
+      'transition:border-color 0.15s;opacity:' + (isFuture ? '0.4' : '1') + '"' +
+      (!isFuture ? ' onmouseover="this.style.borderColor=\'#a764ff\'" onmouseout="this.style.borderColor=\'' + borderColor + '\'"' : '') + '>' +
+      '<div style="font-family:var(--mono);font-size:9px;font-weight:' + (isCurrent ? 700 : 400) + ';' +
+      'color:' + (isCurrent ? '#a764ff' : isFuture ? 'var(--text-muted)' : 'var(--text-dim)') + ';margin-bottom:3px">W' + w + '</div>' +
+      '<div style="height:36px;background:rgba(255,255,255,0.04);border-radius:3px;display:flex;flex-direction:column;justify-content:flex-end;padding:1px;margin-bottom:2px">' +
+      (wOnlineTotal ? '<div style="background:#52be80;height:' + barH + 'px;border-radius:2px;transition:height 0.3s"></div>' : '<div style="margin:auto;font-size:8px;color:var(--text-muted)">–</div>') +
+      '</div>' +
+      (!isFuture && wOnlineTotal ? '<div style="font-family:var(--mono);font-size:8px;color:' + (wHasOverdue ? 'var(--red)' : wOnlinePct === 100 ? 'var(--green)' : 'var(--text-muted)') + '">' + wOnlinePct + '%' + (wHasOverdue ? ' ⚠' : '') + '</div>' : '') +
+      soqBadge +
+      (isCurrent ? '<div style="width:4px;height:4px;background:#a764ff;border-radius:50%;margin:2px auto 0"></div>' : '') +
+      '</div>';
+  }).join('');
+
+  const legend = document.getElementById('pw-grid-legend');
+  if (legend) legend.innerHTML =
+    '<span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);color:#52be80">' +
+    '<span style="width:10px;height:10px;background:#52be80;border-radius:2px;display:inline-block"></span>Online HW</span>' +
+    '<span style="font-size:10px;font-family:var(--mono);color:var(--amber)">SOQ⏳ = outstanding</span>' +
+    '<span style="font-size:10px;font-family:var(--mono);color:var(--green)">SOQ✓ = done</span>' +
+    '<span style="font-size:10px;font-family:var(--mono);color:var(--text-muted)">· Click to toggle Done / Pending</span>';
+
+  renderWeekDetail(currentWeek, data);
+}
+
+function selectWeek(w) {
+  const sel = document.getElementById('pw-current-week');
+  if (sel) sel.value = w;
+  renderWeekDashboard();
+}
+
+function renderWeekDetail(week, data) {
+  const el = document.getElementById('pw-week-detail');
+  if (!el) return;
+
+  // Online HW totals for this week
+  let wkOnlineDone = 0, wkOnlinePend = 0;
+  ONLINE_SUBJECTS.forEach(s => {
+    const v = data.weeks[week]?.[s];
+    if (v === true) wkOnlineDone++; else if (v === false) wkOnlinePend++;
+  });
+  const wkOnlineTotal = wkOnlineDone + wkOnlinePend;
+  const wkOnlinePct   = wkOnlineTotal ? Math.round(wkOnlineDone / wkOnlineTotal * 100) : 0;
+
+  // SOQ term totals
+  const soqDone = Object.values(data.soq).filter(v => v === true).length;
+  const soqPend = SOQ_LABELS.length - soqDone;
+
+  // ── Online HW subject rows ──
+  const subjectRows = ONLINE_SUBJECTS.map(subj => {
+    const sc       = SUBJ_COL[subj] || '#7A96B0';
+    const v        = data.weeks[week]?.[subj];
+    const isDone   = v === true;
+    const border   = isDone ? '1px solid #27AE60' : '1px solid #F5A623';
+    const bg       = isDone ? 'rgba(39,174,96,0.15)' : 'rgba(245,166,35,0.1)';
+    const statusHtml = isDone
+      ? `<span style="color:var(--green);font-size:13px">✓</span>`
+      : `<span style="color:var(--amber);font-size:10px;font-family:var(--mono)">⏳ Pending</span>`;
+    const btnLabel = isDone ? '↩ Pending' : '✓ Done';
+    const btnColor = isDone ? 'var(--amber)' : 'var(--green)';
+    // Use data attributes for onclick to avoid quote nesting
+    const safeSubj = subj.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+    return `
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:6px;width:190px;flex-shrink:0">
+          <span style="width:8px;height:8px;background:${sc};border-radius:2px;display:inline-block;flex-shrink:0"></span>
+          <span style="font-size:12px;font-weight:600;color:${sc}">${subj}</span>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;gap:10px">
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:6px;border:${border};background:${bg}">
+            ${statusHtml}
+          </div>
+          <a href="https://www.cyberschool.com.au" target="_blank"
+            style="font-size:10px;font-family:var(--mono);color:#a764ff;text-decoration:none;
+                   border:1px dashed rgba(167,100,255,0.35);border-radius:4px;padding:3px 8px;white-space:nowrap">
+            🌐 CyberSchool
+          </a>
+        </div>
+        <button data-week="${week}" data-subj="${safeSubj}"
+          onclick="toggleOnlineTask(this)"
+          style="font-size:10px;font-family:var(--mono);background:transparent;border:1px solid ${btnColor};
+                 color:${btnColor};border-radius:4px;padding:4px 10px;cursor:pointer;white-space:nowrap;flex-shrink:0">
+          ${btnLabel}
+        </button>
+      </div>`;
+  }).join('');
+
+  // ── SOQ rows ──
+  const soqRows = SOQ_LABELS.map((label, idx) => {
+    const done      = data.soq[idx] === true;
+    const testWeek  = SOQ_WEEKS[idx];
+    const isCurrent = week === testWeek;
+    const border    = done ? '1px solid #27AE60' : isCurrent ? '1px solid #a764ff' : '1px solid rgba(245,166,35,0.5)';
+    const bg        = done ? 'rgba(39,174,96,0.12)' : isCurrent ? 'rgba(167,100,255,0.1)' : 'rgba(245,166,35,0.06)';
+    const titleCol  = done ? 'var(--green)' : isCurrent ? '#a764ff' : 'var(--amber)';
+    const statusTxt = done ? '✓ Done' : '⏳ Outstanding';
+    const statusCol = done ? 'var(--green)' : 'var(--amber)';
+    const btnLabel  = done ? '↩ Reset' : '✓ Mark Done';
+    const btnColor  = done ? 'var(--amber)' : 'var(--green)';
+    return `
+      <div style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;
+                  border:${border};background:${bg};margin-bottom:6px">
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:600;color:${titleCol}">${label}</div>
+          <div style="font-size:10px;color:var(--text-muted);font-family:var(--mono)">
+            Week ${testWeek}${isCurrent ? ' · Current week' : ''}
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:600;color:${statusCol};font-family:var(--mono)">${statusTxt}</div>
+        <button data-soq-idx="${idx}" onclick="toggleSOQBtn(this)"
+          style="font-size:10px;font-family:var(--mono);background:transparent;
+                 border:1px solid ${btnColor};color:${btnColor};
+                 border-radius:4px;padding:3px 9px;cursor:pointer">
+          ${btnLabel}
+        </button>
+      </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-family:var(--mono);font-size:11px;color:#52be80;text-transform:uppercase;letter-spacing:0.8px">
+            🌐 Online HW — Week ${week}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div style="font-family:var(--mono);font-size:11px;color:${wkOnlinePct===100?'var(--green)':wkOnlinePend>0?'var(--amber)':'var(--text-muted)'}">
+              ${wkOnlineDone}/${wkOnlineTotal} · ${wkOnlinePct}%
+            </div>
+            <div style="height:6px;width:80px;background:rgba(82,190,128,0.1);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:${wkOnlinePct}%;background:#52be80;border-radius:3px;transition:width 0.3s"></div>
+            </div>
+          </div>
+        </div>
+        ${subjectRows}
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:11px;color:#5dade2;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">
+          📝 SOQ Tests — Term Overview (${soqDone}/4 done · ${soqPend} outstanding)
+        </div>
+        ${soqRows}
+        <div style="font-size:10px;color:var(--text-muted);font-family:var(--mono);margin-top:8px;padding:8px;
+                    background:rgba(93,173,226,0.05);border-radius:6px;border:1px solid rgba(93,173,226,0.15)">
+          SOQ tests at end of each 3-week block: Wk 3, 6, 9, 12.
+        </div>
+      </div>
+    </div>`;
+}
+
+// Helper: toggle online HW via data attributes (avoids quote nesting in onclick)
+function toggleOnlineTask(btn) {
+  const week = parseInt(btn.dataset.week);
+  const subj = btn.dataset.subj;
+  const data = getWeekData();
+  data.weeks[week][subj] = !data.weeks[week][subj];
+  saveWeekData(data);
+  renderWeekDashboard();
+}
+
+// Helper: toggle SOQ via data attribute
+function toggleSOQBtn(btn) {
+  const idx = parseInt(btn.dataset.soqIdx);
+  const data = getWeekData();
+  data.soq[idx] = !data.soq[idx];
+  saveWeekData(data);
+  renderWeekDashboard();
+}
+
+
+function renderPersonal() {
+  const hw    = psItems.filter(i => i.type === 'homework');
+  const exams = psItems.filter(i => i.type === 'exam' && !i.done);
+  const thisWeek = (() => {
+    const now = new Date(); const end = new Date(now); end.setDate(end.getDate() + 7);
+    return hw.filter(i => !i.done && i.due && new Date(i.due) <= end).length;
+  })();
+
+  // Update badge
+  const badgeEl = document.getElementById('badge-personal');
+  if (badgeEl) badgeEl.textContent = hw.filter(i=>!i.done).length + exams.length;
+
+  // Homework list
+  const filtered = psSubjectFilter === 'All' ? hw : hw.filter(i => i.subject === psSubjectFilter);
+  const hwEl = document.getElementById('ps-homework-list');
+  if (hwEl) {
+    if (!filtered.length) {
+      hwEl.innerHTML = '<div class="empty-state" style="padding:16px"><div class="empty-state-icon">📚</div><div>No tasks yet — click "+ Add Task"</div></div>';
+    } else {
+      const today = new Date().toISOString().split('T')[0];
+      hwEl.innerHTML = filtered.map(item => {
+        const isPast = item.due && item.due < today;
+        const isToday = item.due === today;
+        const sc = SUBJ_COL[item.subject] || '#7A96B0';
+        return `
+          <div style="background:var(--surface);border:1px solid var(--border);border-left:3px solid ${sc};border-radius:8px;padding:9px 11px;margin-bottom:7px;${item.done?'opacity:0.45':''}">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;flex-wrap:wrap">
+                  <span style="font-size:10px;font-family:var(--mono);background:${sc}22;color:${sc};border:1px solid ${sc}44;border-radius:3px;padding:1px 5px">${item.subject}</span>
+                  ${item.due ? `<span style="font-size:10px;font-family:var(--mono);color:${isPast&&!item.done?'var(--red)':isToday?'var(--amber)':'var(--text-muted)'}">📅 ${item.due}${isPast&&!item.done?' ⚠':isToday?' 🔔':''}</span>` : ''}
+                  ${item.week ? `<span style="font-size:10px;font-family:var(--mono);background:rgba(167,100,255,0.1);color:#a764ff;border-radius:3px;padding:1px 5px">Wk ${item.week}</span>` : ''}
+                </div>
+                <div style="font-size:12px;font-weight:600;color:var(--text);${item.done?'text-decoration:line-through':''};margin-bottom:2px">${item.title}</div>
+                ${item.notes ? `<div style="font-size:11px;color:var(--text-muted);font-style:italic">${item.notes}</div>` : ''}
+                ${item.cyberschool ? `<a href="https://www.cyberschool.com.au" target="_blank" style="font-size:10px;color:#a764ff;text-decoration:none;font-family:var(--mono)">🌐 CyberSchool ↗</a>` : ''}
+              </div>
+              <div style="display:flex;gap:4px;flex-shrink:0">
+                <button onclick="markPSDone(${item.id})" style="font-size:10px;font-family:var(--mono);background:${item.done?'rgba(39,174,96,0.15)':'transparent'};border:1px solid var(--green);color:var(--green);border-radius:4px;padding:2px 6px;cursor:pointer">${item.done?'↩':'✓'}</button>
+                <button onclick="deletePSItem(${item.id})" style="font-size:10px;font-family:var(--mono);background:transparent;border:1px solid var(--red);color:var(--red);border-radius:4px;padding:2px 6px;cursor:pointer">✕</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  // Exams list
+  const examEl = document.getElementById('ps-exam-list');
+  if (examEl) {
+    if (!exams.length) {
+      examEl.innerHTML = '<div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);text-align:center;padding:8px 0">No upcoming tests</div>';
+    } else {
+      examEl.innerHTML = exams.map(item => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);gap:8px">
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--text)">${item.title}</div>
+            <div style="font-size:10px;color:var(--text-muted);font-family:var(--mono);margin-top:1px">${item.examName||item.subject} · ${item.due||'No date'}</div>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button onclick="markPSDone(${item.id})" style="font-size:10px;font-family:var(--mono);background:transparent;border:1px solid var(--green);color:var(--green);border-radius:4px;padding:2px 6px;cursor:pointer">✓</button>
+            <button onclick="deletePSItem(${item.id})" style="font-size:10px;font-family:var(--mono);background:transparent;border:1px solid var(--red);color:var(--red);border-radius:4px;padding:2px 5px;cursor:pointer">✕</button>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  // Render week dashboard
+  renderWeekDashboard();
+}
+
+async function fetchStudyTip() {
+  const panel = document.getElementById('ps-study-tips');
+  if (!panel) return;
+  panel.innerHTML = '<div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);text-align:center;padding:12px">⟳ Generating tips…</div>';
+  const openHW = psItems.filter(i=>i.type==='homework'&&!i.done).length;
+  const subjects = [...new Set(psItems.filter(i=>!i.done).map(i=>i.subject))].join(', ') || 'Maths, English, Writing';
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 700,
+        messages: [{
+          role: "user",
+          content: `Give 4 highly specific, practical study tips for a Year 5 student in NSW Australia preparing for the selective school entry exam (WEMT / OC / HAST pathway). 
+Current open homework: ${openHW} tasks. Active subjects: ${subjects}.
+Focus on: reading comprehension speed, creative writing structure, mathematical reasoning, exam technique.
+Return ONLY a JSON array (no markdown):
+[{"tip":"short tip title","detail":"one specific actionable sentence","subject":"subject area"}]`
+        }]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content.map(b=>b.type==='text'?b.text:'').join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const tips = JSON.parse(clean.slice(clean.indexOf('['),clean.lastIndexOf(']')+1));
+    panel.innerHTML = tips.map(t=>`
+      <div style="padding:7px 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:11px;font-weight:600;color:var(--teal);margin-bottom:2px">${t.tip}</div>
+        <div style="font-size:11px;color:var(--text-dim);line-height:1.4">${t.detail}</div>
+      </div>`).join('');
+  } catch(e) {
+    panel.innerHTML = '<div style="font-size:11px;color:var(--red);font-family:var(--mono);text-align:center;padding:8px">⚠ Could not load tips.</div>';
+  }
+}
+
+function savePSNotes() {
+  try { localStorage.setItem('vinkp_ps_notes', document.getElementById('ps-notes').value); } catch(e) {}
+}
+function savePSToStorage() {
+  try { localStorage.setItem('vinkp_ps_items', JSON.stringify(psItems)); } catch(e) {}
+}
+function loadPSFromStorage() {
+  try {
+    const d = localStorage.getItem('vinkp_ps_items');
+    if (d) psItems = JSON.parse(d);
+    const n = localStorage.getItem('vinkp_ps_notes');
+    const el = document.getElementById('ps-notes');
+    if (n && el) el.value = n;
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════
+// ── TOKEN USAGE TRACKING ──
+// ═══════════════════════════════════════
+
+const tokenState = {
+  apiCalls: [],          // { fn, time, promptTok, completionTok, totalTok }
+  sessionStarted: new Date()
+};
+
+// Intercept: wrap each API-calling function to log token usage
+// We patch the global fetch to count tokens from Anthropic API responses
+const _origFetch = window.fetch.bind(window);
+window.fetch = async function(...args) {
+  const url = args[0];
+  const res = await _origFetch(...args);
+
+  if (typeof url === 'string' && url.includes('api.anthropic.com')) {
+    // Clone the response so we can read it
+    const cloned = res.clone();
+    cloned.json().then(data => {
+      if (data && data.usage) {
+        const fn = detectCallerFn();
+        const entry = {
+          fn:            fn,
+          time:          new Date().toLocaleTimeString('en-AU', { hour:'2-digit', minute:'2-digit', second:'2-digit' }),
+          promptTok:     data.usage.input_tokens  || 0,
+          completionTok: data.usage.output_tokens || 0,
+          totalTok:      (data.usage.input_tokens || 0) + (data.usage.output_tokens || 0),
+          model:         data.model || 'claude-sonnet-4-6'
+        };
+        tokenState.apiCalls.push(entry);
+        updateTokenMiniPanel();
+        // If token tab is open, refresh it
+        if (document.getElementById('view-tokens')?.classList.contains('visible')) {
+          renderTokenDashboard();
+        }
+      }
+    }).catch(() => {});
+  }
+  return res;
+};
+
+function detectCallerFn() {
+  // Best-effort: read the call stack to find which VinKP function called fetch
+  try {
+    const stack = new Error().stack || '';
+    const knownFns = ['fetchAINews','fetchAITips','runSmartImport','fetchStudyTip'];
+    for (const fn of knownFns) {
+      if (stack.includes(fn)) return fn;
+    }
+  } catch(e) {}
+  return 'Unknown';
+}
+
+function getAppTokenStats() {
+  // Compute from document HTML size (approximation)
+  const html     = document.documentElement.outerHTML;
+  const totalCh  = html.length;
+  const tokEst   = Math.round(totalCh / 3.5);
+
+  // Rough composition split (based on known ratios from analysis)
+  const jsPct   = 57;
+  const htmlPct = 31;
+  const cssPct  = 12;
+
+  const ctx = 200000;
+  const ctxPct = Math.round(tokEst / ctx * 100);
+
+  return { totalCh, tokEst, jsPct, htmlPct, cssPct, ctxPct, ctx };
+}
+
+function getStorageStats() {
+  const keys = [
+    'vinkp_data', 'vinkp_pbi_sessions', 'vinkp_pbi_notes',
+    'vinkp_ps_items', 'vinkp_ps_notes', 'vinkp_week_data_v2'
+  ];
+  return keys.map(k => {
+    try {
+      const val = localStorage.getItem(k) || '';
+      return { key: k, bytes: new Blob([val]).size, chars: val.length };
+    } catch(e) {
+      return { key: k, bytes: 0, chars: 0 };
+    }
+  });
+}
+
+function renderTokenDashboard() {
+  const s   = getAppTokenStats();
+  const api = tokenState.apiCalls;
+  const totalApiTok = api.reduce((a, c) => a + c.totalTok, 0);
+
+  // Helper
+  const fmt = n => n.toLocaleString();
+  const set = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+
+  // Summary stats
+  set('tok-filesize',   (s.totalCh / 1024).toFixed(1) + ' KB');
+  set('tok-apptokens',  fmt(s.tokEst));
+  set('tok-ctxpct',     s.ctxPct + '%');
+  set('tok-apicalls',   api.length);
+  set('tok-apitokens',  fmt(totalApiTok));
+  set('tok-bar-label',  fmt(s.tokEst) + ' / 200,000');
+  set('tok-remaining',  '~' + fmt(200000 - s.tokEst) + ' tokens remaining in context window');
+
+  // Context bar
+  const ctxBar = document.getElementById('tok-ctx-bar');
+  if (ctxBar) ctxBar.style.width = Math.min(100, s.ctxPct) + '%';
+
+  // Composition bars
+  const jsBar   = document.getElementById('tok-js-bar');
+  const htmlBar = document.getElementById('tok-html-bar');
+  const cssBar  = document.getElementById('tok-css-bar');
+  if (jsBar)   jsBar.style.width   = s.jsPct   + '%';
+  if (htmlBar) htmlBar.style.width = s.htmlPct + '%';
+  if (cssBar)  cssBar.style.width  = s.cssPct  + '%';
+  set('tok-js-pct',   s.jsPct   + '%');
+  set('tok-html-pct', s.htmlPct + '%');
+  set('tok-css-pct',  s.cssPct  + '%');
+
+  // API call log
+  const logEl = document.getElementById('tok-api-log');
+  const totalCallsEl = document.getElementById('tok-total-calls');
+  const totalApiEl   = document.getElementById('tok-total-api-tok');
+  if (totalCallsEl) totalCallsEl.textContent = api.length;
+  if (totalApiEl)   totalApiEl.textContent   = fmt(totalApiTok);
+  if (logEl) {
+    if (!api.length) {
+      logEl.innerHTML = '<div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);text-align:center;padding:16px 0">No API calls yet this session</div>';
+    } else {
+      logEl.innerHTML = [...api].reverse().map(c => `
+        <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--text)">${c.fn}()</div>
+            <div style="font-size:9px;color:var(--text-muted);font-family:var(--mono)">${c.time} · ${c.model}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:9px;color:var(--text-muted);font-family:var(--mono)">in</div>
+            <div style="font-size:11px;font-family:var(--mono);color:#5dade2">${fmt(c.promptTok)}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:9px;color:var(--text-muted);font-family:var(--mono)">out</div>
+            <div style="font-size:11px;font-family:var(--mono);color:#52be80">${fmt(c.completionTok)}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:9px;color:var(--text-muted);font-family:var(--mono)">total</div>
+            <div style="font-size:12px;font-family:var(--mono);font-weight:700;color:var(--amber)">${fmt(c.totalTok)}</div>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  // Function breakdown table
+  const fnEl = document.getElementById('tok-fn-table');
+  if (fnEl) {
+    const fnData = [
+      { name: 'renderGWIssues',       chars: 6387 },
+      { name: 'renderList',           chars: 6348 },
+      { name: 'renderWeekDetail',     chars: 6271 },
+      { name: 'renderWeekDashboard',  chars: 5932 },
+      { name: 'seedIfEmpty',          chars: 5402 },
+      { name: 'runSmartImport',       chars: 5278 },
+      { name: 'fetchAINews',          chars: 5250 },
+      { name: 'renderPersonal',       chars: 4844 },
+      { name: 'fetchAITips',          chars: 3607 },
+      { name: 'renderSessionLog',     chars: 2402 },
+      { name: 'drawBars',             chars: 2294 },
+      { name: 'fetchStudyTip',        chars: 2029 },
+      { name: 'renderPBIDashboard',   chars: 1845 },
+    ];
+    const maxChars = fnData[0].chars;
+    const isApiCall = name => ['fetchAINews','fetchAITips','runSmartImport','fetchStudyTip'].includes(name);
+    fnEl.innerHTML = `
+      <div style="display:grid;grid-template-columns:180px 1fr 60px 60px;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border-bright)">
+        <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px">Function</div>
+        <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px">Size</div>
+        <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px;text-align:right">Chars</div>
+        <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px;text-align:right">~Tokens</div>
+      </div>
+      ${fnData.map(fn => {
+        const tok = Math.round(fn.chars / 3.5);
+        const barW = Math.round(fn.chars / maxChars * 100);
+        const isApi = isApiCall(fn.name);
+        return `
+          <div style="display:grid;grid-template-columns:180px 1fr 60px 60px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+            <div style="display:flex;align-items:center;gap:6px">
+              ${isApi ? '<span style="font-size:9px;background:rgba(245,166,35,0.15);color:var(--amber);border-radius:3px;padding:1px 5px;font-family:var(--mono);flex-shrink:0">API</span>' : ''}
+              <span style="font-size:11px;font-family:var(--mono);color:var(--text)">${fn.name}</span>
+            </div>
+            <div style="height:6px;background:rgba(255,255,255,0.04);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:${barW}%;background:${isApi?'var(--amber)':'var(--teal)'};border-radius:3px"></div>
+            </div>
+            <div style="text-align:right;font-size:10px;font-family:var(--mono);color:var(--text-muted)">${fmt(fn.chars)}</div>
+            <div style="text-align:right;font-size:11px;font-family:var(--mono);font-weight:600;color:${isApi?'var(--amber)':'var(--teal)'}">${fmt(tok)}</div>
+          </div>`;
+      }).join('')}`;
+  }
+
+  // localStorage table
+  const storageEl = document.getElementById('tok-storage-table');
+  if (storageEl) {
+    const storageData = getStorageStats();
+    const totalBytes  = storageData.reduce((a, c) => a + c.bytes, 0);
+    const maxStorageBytes = 5 * 1024 * 1024; // 5MB
+    const usedPct = Math.round(totalBytes / maxStorageBytes * 100);
+    const keyColors = {
+      'vinkp_data':           '#5dade2',
+      'vinkp_pbi_sessions':   '#F3961A',
+      'vinkp_pbi_notes':      '#F3961A',
+      'vinkp_ps_items':       '#a764ff',
+      'vinkp_ps_notes':       '#a764ff',
+      'vinkp_week_data_v2':   '#52be80',
+    };
+    storageEl.innerHTML = `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono);margin-bottom:4px">
+          <span style="color:var(--text-muted)">Total localStorage used</span>
+          <span style="color:var(--teal)">${(totalBytes/1024).toFixed(2)} KB of 5,120 KB (${usedPct}%)</span>
+        </div>
+        <div style="height:8px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;border:1px solid var(--border)">
+          <div style="height:100%;width:${Math.min(100,usedPct)}%;background:linear-gradient(90deg,var(--teal),#0077ff);border-radius:4px;transition:width 0.4s"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--border-bright)">
+        <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px">Key</div>
+        <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px;text-align:right">Bytes</div>
+        <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px;text-align:right">Chars</div>
+      </div>
+      ${storageData.map(row => {
+        const col = keyColors[row.key] || 'var(--teal)';
+        return `
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="width:7px;height:7px;background:${col};border-radius:2px;display:inline-block;flex-shrink:0"></span>
+              <span style="font-size:11px;font-family:var(--mono);color:var(--text)">${row.key}</span>
+            </div>
+            <div style="text-align:right;font-size:10px;font-family:var(--mono);color:var(--text-muted)">${fmt(row.bytes)}</div>
+            <div style="text-align:right;font-size:11px;font-family:var(--mono);color:${col}">${fmt(row.chars)}</div>
+          </div>`;
+      }).join('')}`;
+  }
+}
+
+function updateTokenMiniPanel() {
+  const el = document.getElementById('token-mini-panel');
+  if (!el) return;
+  const s   = getAppTokenStats();
+  const api = tokenState.apiCalls;
+  const totalApiTok = api.reduce((a, c) => a + c.totalTok, 0);
+  const fmt = n => n.toLocaleString();
+
+  el.innerHTML = `
+    <div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono);margin-bottom:3px">
+        <span style="color:var(--text-muted)">App context</span>
+        <span style="color:var(--teal)">${s.ctxPct}%</span>
+      </div>
+      <div style="height:5px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${s.ctxPct}%;background:var(--teal);border-radius:3px"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono)">
+        <span style="color:var(--text-muted)">App size</span>
+        <span style="color:var(--text)">${(s.totalCh/1024).toFixed(1)} KB · ~${fmt(s.tokEst)} tok</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono)">
+        <span style="color:var(--text-muted)">API calls</span>
+        <span style="color:var(--amber)">${api.length} calls · ~${fmt(totalApiTok)} tok</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono)">
+        <span style="color:var(--text-muted)">Remaining</span>
+        <span style="color:var(--green)">~${fmt(200000 - s.tokEst)} tok</span>
+      </div>
+    </div>`;
+}
+
+
+(function initApp() {
+  loadFromStorage();
+  loadPBIFromStorage();
+  loadPSFromStorage();
+  seedIfEmpty();
+
+  // Seed PS items if none saved yet
+  if (!psItems.length) {
+    const today = new Date().toISOString().split('T')[0];
+    const nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate() + 7);
+    const nw = nextWeek.toISOString().split('T')[0];
+    psItems = [
+      { id: 300, type:'homework', title:'Reading comprehension — Narrative text worksheet', subject:'Reading', due: today, priority:'high', notes:'Focus on inferencing questions', done:false, created:new Date().toISOString() },
+      { id: 301, type:'homework', title:'Creative writing — Write a persuasive speech (300 words)', subject:'Writing', due: today, priority:'high', notes:'Structure: intro, 3 arguments, conclusion', done:false, created:new Date().toISOString() },
+      { id: 302, type:'homework', title:'Maths — Fractions & decimals practice pack p.12–14', subject:'Maths', due: nw, priority:'medium', notes:'Complete all worked examples', done:false, created:new Date().toISOString() },
+      { id: 303, type:'homework', title:'WEMT OC practice paper — Verbal reasoning', subject:'WEMT / OC', due: nw, priority:'high', notes:'Time yourself: 30 min max', done:false, created:new Date().toISOString() },
+      { id: 304, type:'exam', title:'Pre-Uni New College — Monthly Assessment', subject:'WEMT / OC', due: nw, priority:'high', notes:'All subjects covered', examName:'WEMT Practice Test 5', done:false, created:new Date().toISOString() },
+    ];
+    savePSToStorage();
+  }
+
+  renderAll();
+  renderPersonal();
+  updateTokenMiniPanel();
+  fetchAINews();
+})();
+</script>
+</body>
+</html>
